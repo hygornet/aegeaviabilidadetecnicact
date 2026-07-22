@@ -1,0 +1,127 @@
+{% fetchxml unidadesPaginaPrincipal %}
+<fetch version="1.0" mapping="logical" distinct="false">
+  <entity name="cloud_unidades">
+    <attribute name="cloud_unidadesid" />
+    <attribute name="cloud_nome_unidade" />
+    <attribute name="cloud_dominio" />
+    <attribute name="cloud_img_foto_unidade" />
+    <attribute name="cloud_img_logo_azul" />
+    <attribute name="cloud_img_centralizada" />
+    <order attribute="cloud_nome_unidade" descending="false" />
+    <filter type="and">
+      <condition attribute="statecode" operator="eq" value="0" />
+      <condition attribute="cloud_nome_unidade" operator="not-null" />
+      <condition attribute="cloud_dominio" operator="not-null" />
+    </filter>
+  </entity>
+</fetch>
+{% endfetchxml %}
+
+<script>
+  (function () {
+    function normalizePath(value) {
+      try {
+        var url = new URL(value || window.location.pathname, window.location.origin);
+        return (url.pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
+      } catch (e) {
+        return String(value || "/").toLowerCase().split("?")[0].replace(/\/+$/, "") || "/";
+      }
+    }
+
+    if (normalizePath(window.location.pathname) !== "/") return;
+
+    try {
+      sessionStorage.removeItem("aegea_unidade");
+    } catch (e) {}
+
+    try {
+      localStorage.setItem("aegea_unidade_selecionada", "default");
+      localStorage.removeItem("aegea_unidade_logo");
+      localStorage.removeItem("aegea_unidade_photo");
+      localStorage.removeItem("aegea_unidade_footer_logo");
+    } catch (e) {}
+  })();
+</script>
+
+<div class="pagina-principal" data-pagina-principal>
+  <section class="pagina-principal-hero" aria-labelledby="paginaPrincipalTitulo">
+    <div class="pagina-principal-hero-inner">
+      <p class="pagina-principal-eyebrow">Viabilidade Técnica para Empreendimentos</p>
+      <h1 id="paginaPrincipalTitulo">As unidades da Aegea</h1>
+      <p>Conheça nossas operações e escolha a unidade responsável pela sua solicitação.</p>
+    </div>
+  </section>
+
+  <section class="pagina-principal-lista" aria-label="Unidades disponíveis">
+    <div class="pagina-principal-container">
+      {% if unidadesPaginaPrincipal.results.entities.size > 0 %}
+      <div class="pagina-principal-grid">
+        {% assign urlCorsan = settings["URLCorsan"] | downcase %} {% assign urlAguasDoPara = settings["URLAguasDoPara"] | downcase %} {% assign urlAguasDeGuariroba = settings["URLAguasDeGuariroba"] | downcase %} {% assign urlAguasDeManaus = settings["URLAguasDeManaus"] | downcase %} {% assign urlProlagos = settings["URLProlagos"] | downcase %} {% for unidade in unidadesPaginaPrincipal.results.entities %} {% assign nomeUnidade = unidade.cloud_nome_unidade | default: 'Unidade Aegea' %} {% assign dominioUnidade = unidade.cloud_dominio | default: '' %} {% assign dominioUnidadeLower = dominioUnidade | downcase %} {% assign nomeUnidadeLower = nomeUnidade | downcase %} {% assign rotaUnidade = '#' %} {% assign chaveUnidade = '' %} {% if urlCorsan != blank and dominioUnidadeLower == urlCorsan %} {% assign rotaUnidade = '/corsan/' %} {% assign chaveUnidade = 'corsan' %} {% elsif dominioUnidadeLower contains 'corsan' or nomeUnidadeLower contains 'corsan' %} {% assign rotaUnidade = '/corsan/' %} {% assign chaveUnidade = 'corsan' %} {% elsif urlAguasDoPara != blank and dominioUnidadeLower == urlAguasDoPara %} {% assign rotaUnidade = '/aguasdopara/' %} {% assign chaveUnidade = 'aguasdopara' %} {% elsif dominioUnidadeLower contains 'aguasdopara' or nomeUnidadeLower contains 'pará' or nomeUnidadeLower contains 'para' %} {% assign rotaUnidade = '/aguasdopara/' %} {% assign chaveUnidade = 'aguasdopara' %} {% elsif urlAguasDeGuariroba != blank and dominioUnidadeLower == urlAguasDeGuariroba %} {% assign rotaUnidade = '/guariroba/' %} {% assign chaveUnidade = 'guariroba' %} {% elsif dominioUnidadeLower contains 'guariroba' or nomeUnidadeLower contains 'guariroba' %} {% assign rotaUnidade = '/guariroba/' %} {% assign chaveUnidade = 'guariroba' %} {% elsif urlAguasDeManaus != blank and dominioUnidadeLower == urlAguasDeManaus %} {% assign rotaUnidade = '/aguasdemanaus/' %} {% assign chaveUnidade = 'manaus' %} {% elsif dominioUnidadeLower contains 'manaus' or nomeUnidadeLower contains 'manaus' %} {% assign rotaUnidade = '/aguasdemanaus/' %} {% assign chaveUnidade = 'manaus' %} {% elsif urlProlagos != blank and dominioUnidadeLower == urlProlagos %} {% assign rotaUnidade = '/prolagos/' %} {% assign chaveUnidade = 'prolagos' %} {% elsif dominioUnidadeLower contains 'prolagos' or nomeUnidadeLower contains 'prolagos' %} {% assign rotaUnidade = '/prolagos/' %} {% assign chaveUnidade = 'prolagos' %} {% endif %}
+
+{% assign imagemPrincipal = unidade.cloud_img_foto_unidade.url %}
+
+{% case chaveUnidade %}
+  {% when 'corsan' %}
+    {% assign imagemPrincipal = '/corsanprincipal.jpg' %}
+
+  {% when 'manaus' %}
+    {% assign imagemPrincipal = '/AGUAS%20DE%20MANAUS%20principal.jpg' %}
+
+  {% when 'aguasdopara' %}
+    {% assign imagemPrincipal = '/aguas%20para%20principal.jpg' %}
+
+  {% when 'guariroba' %}
+    {% assign imagemPrincipal = '/aguas%20de%20guariroba%20principal.jpeg' %}
+
+  {% when 'prolagos' %}
+    {% assign imagemPrincipal = '/Prolagos%20principal.jpg' %}
+{% endcase %}
+
+        <article class="pagina-principal-card">
+          <a class="pagina-principal-card-link" href="{{ rotaUnidade }}" data-unit-card data-unit-key="{{ chaveUnidade | escape }}" data-unit-name="{{ nomeUnidade | escape }}" data-unit-domain="{{ dominioUnidade | escape }}" aria-label="Acessar {{ nomeUnidade | escape }}">
+            <span class="pagina-principal-card-media" aria-hidden="true">
+              {% if imagemPrincipal != blank %}
+                  <img
+                    src="{{ imagemPrincipal | escape }}"
+                    alt="Imagem da unidade {{ nomeUnidade | escape }}"
+                    loading="lazy"
+                  />
+                {% else %}
+                  <span class="pagina-principal-card-fallback"></span>
+                {% endif %}
+            </span>
+
+            <span class="pagina-principal-card-body">
+              {% if unidade.cloud_img_centralizada.url %}
+              <span class="pagina-principal-card-brand" aria-hidden="true">
+                <img src="{{ unidade.cloud_img_centralizada.url | escape }}" alt="" loading="lazy" />
+              </span>
+              {% endif %}
+
+              <strong class="pagina-principal-card-name">{{ nomeUnidade }}</strong>
+
+              <span class="pagina-principal-card-copy">Acesse o portal da unidade para iniciar e acompanhar solicitações de viabilidade técnica.</span>
+
+              <span class="pagina-principal-card-action">
+                Veja mais
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M7 17L17 7M10 7h7v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+            </span>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="pagina-principal-empty" role="status">
+        <h2>Nenhuma unidade disponível</h2>
+        <p>As unidades ainda não foram configuradas para exibição neste portal.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+<div class="row sectionBlockLayout text-start" style="display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 8px;">
+  <div class="container" style="padding: 0px; display: flex; flex-wrap: wrap;"><div class="col-lg-12 columnBlockLayout" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 250px;"></div></div>
+</div>

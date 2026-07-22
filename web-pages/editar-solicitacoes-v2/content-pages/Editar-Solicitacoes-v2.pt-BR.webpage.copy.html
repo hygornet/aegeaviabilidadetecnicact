@@ -1,0 +1,5787 @@
+{% assign url = request.url | downcase %} 
+{% assign mid_image = "/logo-aegea-personalizado.png" %} 
+{% assign url_contato = "www.aegea.com.br/contato/" %} 
+{% assign url_dominio_unidade = "" %} 
+{% if url contains settings["URLCorsan"] %} 
+{% assign mid_image = "/corsan-centralized.png" %} 
+{% assign url_dominio_unidade = settings["URLCorsan"] %} 
+{% assign url_contato = "https://corsan.com.br/canais-de-relacionamento/" %} 
+{% elsif url contains settings["URLAguasDoPara"] %} 
+{% assign mid_image = "/centro_para.png" %} 
+{% assign url_dominio_unidade = settings["URLAguasDoPara"] %} 
+{% assign url_contato = "https://www.aguasdopara.com.br/contato/" %} 
+{% elsif url contains settings["URLAguasDeGuariroba"] %} 
+{% assign mid_image = "/centro_guariroba.png" %} 
+{% assign url_dominio_unidade = settings["URLAguasDeGuariroba"] %} 
+{% assign url_contato = "https://www.aguasguariroba.com.br/contato/" %} 
+{% elsif url contains settings["URLAguasDeManaus"] %} 
+{% assign mid_image = "/centro_manaus.png" %} 
+{% assign url_dominio_unidade = settings["URLAguasDeManaus"] %} 
+{% assign url_contato = "https://www.aguasdemanaus.com.br/contato/" %} 
+{% elsif url contains settings["URLProlagos"] %} 
+{% assign mid_image = "/centro_prolagos.png" %} 
+{% assign url_dominio_unidade = settings["URLProlagos"] %} 
+{% assign url_contato = "https://www.prolagos.com.br/contato/" %} 
+{% endif %} 
+
+
+
+
+
+{% assign solicitacaoId = request.params["id"] %}
+
+{% fetchxml solicitacao %}
+<fetch top="1" distinct="true">
+
+  <entity name="cloud_solicitacoes">
+
+    <attribute name="cloud_solicitacoesid" />
+    <attribute name="cloud_status_atual" />
+    <attribute name="cloud_pagina_ultimo_form" />
+    <attribute name="cloud_fk_municipios" />
+    <attribute name="cloud_fk_finalidades_solicitacao" />
+
+    <filter type="and">
+
+      <condition
+        attribute="cloud_solicitacoesid"
+        operator="eq"
+        value="{{ solicitacaoId | escape }}" />
+
+      <condition
+        attribute="createdon"
+        operator="le"
+        value='{{ "today" | date: "yyyy-MM-dd HH:mm:ss" }}' />
+
+    </filter>
+
+    <!-- FINALIDADE -->
+    <link-entity
+      name="cloud_finalidades_solicitacao"
+      from="cloud_finalidades_solicitacaoid"
+      to="cloud_fk_finalidades_solicitacao"
+      link-type="outer"
+      alias="finalidade">
+
+      <attribute name="cloud_nome_finalidade" />
+
+    </link-entity>
+
+    <!-- MUNICÍPIO DA SOLICITAÇÃO -->
+    <link-entity
+      name="cloud_municipios"
+      from="cloud_municipiosid"
+      to="cloud_fk_municipios"
+      alias="municipio"
+      link-type="outer">
+
+      <attribute name="cloud_municipiosid" />
+      <attribute name="cloud_nome_municipio" />
+      <attribute name="cloud_fk_regionais" />
+
+      <!-- REGIONAL DO MUNICÍPIO -->
+      <link-entity
+        name="cloud_regionais"
+        from="cloud_regionaisid"
+        to="cloud_fk_regionais"
+        alias="regional"
+        link-type="outer">
+
+        <attribute name="cloud_regionaisid" />
+        <attribute name="cloud_nome_regional" />
+        <attribute name="cloud_fk_unidades" />
+
+        <!-- UNIDADE DA REGIONAL -->
+        <link-entity
+          name="cloud_unidades"
+          from="cloud_unidadesid"
+          to="cloud_fk_unidades"
+          alias="unidade"
+          link-type="outer">
+
+          <attribute name="cloud_unidadesid" />
+          <attribute name="cloud_id_unidade" />
+          <attribute name="cloud_nome_unidade" />
+          <attribute name="cloud_docs_obrigatorios" />
+          <attribute name="cloud_docs_condicionais" />
+          <attribute name="cloud_sub_pagina" />
+          <attribute name="cloud_dominio" />
+
+        </link-entity>
+
+      </link-entity>
+
+    </link-entity>
+
+  </entity>
+
+</fetch>
+{% endfetchxml %}
+
+{% assign registroSolicitacao = solicitacao.results.entities | first %}
+
+{% assign unidadeAtivaId = registroSolicitacao["unidade.cloud_unidadesid"] | default: "" %}
+
+{% assign nomeUnidade = registroSolicitacao["unidade.cloud_nome_unidade"]  | default: "" %}
+
+{% assign nomeMunicipio = registroSolicitacao["municipio.cloud_nome_municipio"] | default: "" %}
+
+{% assign nomeRegional = registroSolicitacao["regional.cloud_nome_regional"]  | default: "" %}
+
+{% assign docsObrigatorios = registroSolicitacao["unidade.cloud_docs_obrigatorios"] %}
+
+{% assign docsCondicionais = registroSolicitacao["unidade.cloud_docs_condicionais"] %}
+
+{% assign subPaginaUnidade = registroSolicitacao["unidade.cloud_sub_pagina"] | default: ""  | strip %}
+
+
+{% fetchxml anexosAnnotation %}
+<fetch>
+  <entity name="annotation">
+    <attribute name="annotationid" />
+    <attribute name="filename" />
+    <attribute name="mimetype" />
+    <attribute name="filesize" />
+    <attribute name="createdon" />
+    <filter>
+      <condition attribute="createdon" operator="le" value='{{ "today" | date: "yyyy-MM-dd HH:mm:ss" }}' />
+      <condition attribute="objectid" operator="eq" value="{{ solicitacaoId }}" />
+      <condition attribute="isdocument" operator="eq" value="1" />
+    </filter>
+    <order attribute="createdon" descending="true" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+
+{% assign qtdAnexos = anexosAnnotation.results.entities.size | default: 0 %}
+{% assign restanteAnexos = 10 | minus: qtdAnexos %}
+
+
+{% assign finalidade = registroSolicitacao["finalidade.cloud_nome_finalidade"]  | default: ""  | upcase %}
+
+{% assign statusAtual = registroSolicitacao.cloud_status_atual.value %}
+
+{% assign paginaUltimoFormValor = registroSolicitacao.cloud_pagina_ultimo_form.value  | default: 586450001 %}
+
+{% assign paginaInicial = "2" %}
+{% if paginaUltimoFormValor == 586450002 %}
+  {% assign paginaInicial = "2" %}
+{% elsif paginaUltimoFormValor == 586450003 %}
+  {% assign paginaInicial = "2" %}
+{% elsif paginaUltimoFormValor == 586450004 %}
+  {% assign paginaInicial = "2" %}
+{% endif %}
+{% if statusAtual == 586450001 and paginaUltimoFormValor == 586450004 %}
+  <style>body { display:none !important; }</style>
+  <script>
+    window.location.href = "/Status/?id={{ solicitacaoId }}";
+  </script>
+{% endif %}
+
+<div class="row sectionBlockLayout" style="display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 80px 0px 40px; background-color: rgb(249, 250, 251);">
+  <div class="container" style="padding: 0px; display: flex; flex-wrap: wrap; column-gap: 0px;">
+    <div
+      class="col-lg-6 columnBlockLayout"
+      style="flex-grow: 1; min-width: 250px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; width: calc(50% + 0px);
+            padding: 0px 15px;"
+    >
+      <img
+          id="midImageUnidade"
+          src="{{ mid_image }}"
+          alt="Logo"
+          data-default-mid-image="{{ mid_image }}"
+          style="max-width: 100%; width: 540px; height: 400px;
+            margin-bottom: 24px; border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);"
+        />
+    </div>
+ <div
+  class="col-lg-6 columnBlockLayout"
+  style="
+    flex-grow: 1;
+    min-width: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: calc(50% + 0px);
+    padding: 0 15px;
+  "
+>
+  <div
+        style="
+          width: 100%;
+          max-width: 760px;
+          padding: 32px 30px;
+          border-radius: 24px;
+          background: transparent;
+          border: none;
+          box-shadow: none;
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+        "
+      >
+    <h1 style="text-align: left; margin: 0 0 15px 0; color: #0027bd;">
+      Viabilidade Técnica
+      <span aria-label="Texto para Empreendimentos" style="position: relative;">
+        para Empreendimentos
+      </span>
+    </h1>
+
+    <p
+      style="
+        text-align: left;
+        font-size: 18px;
+        color: #0027bd;
+        max-width: 2000px;
+        line-height: 1.6;
+        margin: 0 0 32px 0;
+      "
+    >
+      Este portal é destinado a manter o empreendedor atualizado quanto suas solicitações, visualização do histórico e controle de todas as solicitações iniciadas por este site.
+    </p>
+
+    <div
+      style="
+        background: rgba(255, 255, 255, 0.96);
+        border-left: 4px solid var(--portalThemeColor4);
+        padding: 20px 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        max-width: 700px;
+        width: 100%;
+      "
+    >
+      <p
+        class="smallText"
+        style="
+          margin: 0;
+          font-size: 15px;
+          color: #374151;
+          line-height: 1.5;
+        "
+      >
+        <strong>Sua solicitação é para um imóvel residencial?</strong><br />
+        Caso sua solicitação seja referente a unidade residencial ou uso particular, o atendimento não é realizado por este canal.
+        Para esses casos, por favor utilize nossos canais de atendimento ao cliente, acessando o 
+        <a
+          href="{{url_contato}}"
+          aria-label="Vínculo alias@dominio.com.br Pressione Enter para editar"
+          style="
+            font-weight: 600;
+            text-decoration: underline;
+            color: var(--portalThemeColor4);
+          "
+        >
+          Fale Conosco
+        </a>.
+      </p>
+    </div>
+  </div>
+</div>
+  </div>
+
+
+  <div class="row sectionBlockLayout" style="display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 40px 0px 80px; background-color: rgb(249, 250, 251); border: 0px solid rgb(200, 198, 196);">
+    <div class="container" style="padding: 0px; display: flex; flex-wrap: wrap;">
+      <div class="col-lg-12" style="margin-bottom: -20px; padding: 0 15px 0 15px;">
+        <h2 style="text-align: center;">Documentação Necessária</h2>
+        <p style="text-align: center;">Organize seus arquivos antes de prosseguir.</p>
+      </div>
+      <div class="col-lg-6 columnBlockLayout" style="flex-grow: 1; min-width: 250px; display: flex; flex-direction: column; padding: 15px;">
+        <div style="background-color: #ffffff; border-radius: 16px; padding: 32px; height: 100%; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+          <div style="display: flex; align-items: center; margin-bottom: 24px;">
+            <div style="width: 40px; height: 40px; border-radius: 8px; background-color: #fee2e2; display: flex; justify-content: center; align-items: center; margin-right: 16px;"><span style="font-size: 20px; color: #b91c1c;">!</span></div>
+            <h4 style="margin: 0; font-size: 20px; font-weight: 700; color: #1f2937;">Itens Obrigatórios</h4>
+          </div>
+          {% if docsObrigatorios %} {{ docsObrigatorios}} {% else %}
+          <p span style="font-size: 14px; color: #6b7280;">Nenhuma documentação condicional foi configurada para esta unidade.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6 columnBlockLayout" style="flex-grow: 1; min-width: 250px; display: flex; flex-direction: column; padding: 15px;">
+        <div style="background-color: #ffffff; border-radius: 16px; padding: 32px; height: 100%; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+          <div style="display: flex; align-items: center; margin-bottom: 24px;">
+            <div style="width: 40px; height: 40px; border-radius: 8px; background-color: #dbeafe; display: flex; justify-content: center; align-items: center; margin-right: 16px;"><span style="font-size: 20px; color: #1d4ed8;">📄</span></div>
+            <h4 style="margin: 0; font-size: 20px; font-weight: 700; color: #1f2937;">Conforme Aplicável</h4>
+          </div>
+          {% if docsCondicionais %} {{ docsCondicionais}} {% else %}
+          <p span style="font-size: 14px; color: #6b7280;">Nenhuma documentação obrigatória foi configurada para esta unidade.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="form-foco-solicitacao" class="fsa-page-shell">
+  <div class="fsa-white-card">
+    <div id="custom-modern-form" class="modern-form-wrapper">
+
+      <!-- HEADER -->
+      <div class="fsa-header" id="fsaHeader">
+
+        <h1 class="fsa-title">
+          Formulário de Solicitação de Análise (FSA)
+        </h1>
+
+        <p class="fsa-subtitle">
+          Preencha os dados abaixo para darmos sequência.
+        </p>
+
+        <div class="fsa-step-indicator">
+          <span class="fsa-step-text">ETAPA</span>
+          <div class="fsa-step-circle active" id="stepNumber">{{paginaInicial}}</div>
+          <span class="fsa-step-text">DE</span>
+          <div class="fsa-step-circle total">3</div>
+        </div>
+
+      </div>
+
+      <div style="height: 0px;"></div>
+
+      <div class="power-pages-form-container">
+
+
+          <!-- ETAPA 1 -->
+          <div class="fsa-step {% if paginaInicial == '1' or paginaInicial == '' %}active{% endif %}"
+               id="step1"
+               style="{% unless paginaInicial == '1' or paginaInicial == '' %}display:none{% endunless %}">
+            <div class="ppFlexContainer">
+              {% entityform name: 'GRANDES CLIENTES E' %}
+            </div>
+          </div>
+
+          <!-- ETAPA 2 -->
+          <div class="fsa-step {% if paginaInicial == '2' %}active{% endif %}"
+               id="step2"
+               style="{% unless paginaInicial == '2' %}display:none{% endunless %}">
+            <div class="ppFlexContainer fsa-form-sem-anexos">
+  {% entityform name: 'Form_FSA E' %}
+
+<!-- ==================================================
+     PÁGINA FILHA DE ANEXOS EMBUTIDA
+     ================================================== -->
+
+<div class="fsa-anexos-inline-container">
+
+  <iframe
+    id="iframeAnexosFSA"
+    class="fsa-anexos-inline-iframe"
+    src="/anexos-diretrizes/?id={{ solicitacaoId | url_encode }}&modo=inline"
+    title="Adicionar anexos"
+    loading="eager"
+  ></iframe>
+
+</div>
+
+
+<div
+  id="listaAnexosFSA"
+  class="fsa-lista-anexos"
+  aria-live="polite"
+>
+  {% if qtdAnexos > 0 %}
+
+ {% for anexo in anexosAnnotation.results.entities %}
+
+  {% assign mimeAnexo = anexo.mimetype | default: "" | downcase %}
+
+  {% assign extensaoAnexo = "ARQ" %}
+
+  {% if anexo.filename contains "." %}
+
+    {% assign partesNomeAnexo = anexo.filename | split: "." %}
+
+    {% assign extensaoAnexo = partesNomeAnexo | last | upcase %}
+
+    {% assign tamanhoExtensao = extensaoAnexo | size %}
+
+    {% if tamanhoExtensao > 5 %}
+      {% assign extensaoAnexo = "ARQ" %}
+    {% endif %}
+
+  {% endif %}
+
+  <div
+    class="fsa-anexo-card"
+    data-anexo-id="{{ anexo.annotationid }}"
+    data-anexo-nome="{{ anexo.filename | escape }}"
+  >
+
+    <div class="fsa-anexo-preview">
+
+      {% if mimeAnexo contains "image/" %}
+
+        <img
+          src="/_entity/annotation/{{ anexo.annotationid }}/documentbody?fileName={{ anexo.filename | url_encode }}"
+          alt="Miniatura de {{ anexo.filename | escape }}"
+          loading="lazy"
+          onerror="
+            this.style.display='none';
+            this.nextElementSibling.style.display='flex';
+          "
+        />
+
+        <span
+          class="fsa-anexo-extensao"
+          style="display:none"
+        >
+          {{ extensaoAnexo }}
+        </span>
+
+      {% else %}
+
+        <span class="fsa-anexo-extensao">
+          {{ extensaoAnexo }}
+        </span>
+
+      {% endif %}
+
+    </div>
+
+    <div class="fsa-anexo-info">
+
+      <a
+        class="fsa-anexo-nome"
+        href="/_entity/annotation/{{ anexo.annotationid }}/documentbody?fileName={{ anexo.filename | url_encode }}"
+        title="{{ anexo.filename | escape }}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ anexo.filename }}
+      </a>
+
+
+
+
+    </div>
+
+    <button
+      type="button"
+      class="fsa-anexo-delete"
+      data-anexo-id="{{ anexo.annotationid }}"
+      title="Excluir arquivo"
+      aria-label="Excluir {{ anexo.filename | escape }}"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        fill="currentColor"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+      >
+        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+      </svg>
+    </button>
+
+  </div>
+
+{% endfor %}
+
+  {% else %}
+
+    
+
+  {% endif %}
+</div>
+
+<div
+  id="rotuloQuantidadeAnexosFSA"
+  class="fsa-anexos-quantidade"
+  aria-live="polite"
+>
+  {% if qtdAnexos > 0 %}
+    [{{ qtdAnexos }}] Arquivos carregados
+  {% else %}
+    
+  {% endif %}
+</div>
+ 
+            </div>
+          </div>
+
+          <!-- ETAPA 3 -->
+          <div class="fsa-step {% if paginaInicial == '3' %}active{% endif %}"
+               id="step3"
+               style="{% unless paginaInicial == '3' %}display:none{% endunless %}">
+
+            {% if finalidade == "INDUSTRIAL" %}
+              <div class="ppFlexContainer">
+                {% entityform name: 'FINALIDADE_IND E' %}
+              </div>
+            {% elsif finalidade == "COMERCIAL" or finalidade == "INSTITUCIONAL" %}
+              <div class="ppFlexContainer">
+                {% entityform name: 'FINALIDADES_COM_INS E' %}
+              </div>
+            {% else %}
+              <div class="ppFlexContainer">
+                {% entityform name: 'FINALIDADES_RES_LOTRES_CON_LOTIND E' %}
+              </div>
+            {% endif %}
+
+          </div>
+
+          <div id="fsa-sucesso"
+               style="{% unless paginaInicial == '4' %}display:none{% endunless %}">
+
+            <div class="fsa-card">
+              <h2>Sua FSA foi atualizada com sucesso!</h2>
+
+              <div class="fsa-nav-buttons">
+                <button id="btnVoltarLista" class="btn-cloud">
+                  VOLTAR PARA MINHAS SOLICITAÇÕES
+                </button>
+
+                <button id="btnEditarNovamente" class="btn-cloud-outline">
+                  EDITAR NOVAMENTE
+                </button>
+
+                <button id="btnAvancarEtapa"
+                        type="button"
+                        class="btn-cloud">
+                  AVANÇAR ETAPA
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+
+
+        <div class="fsa-nav-buttons" id="navWizardButtons">
+
+  <button
+    type="button"
+    id="btnLimparAnexosFSA"
+    class="btn-cloud btn-cloud-outline"
+    {% if qtdAnexos == 0 %}
+      style="display:none"
+    {% endif %}
+  >
+    LIMPAR ANEXOS
+  </button>
+
+  <div class="fsa-nav-buttons-direita">
+
+    <button
+      type="button"
+      class="btn-cloud"
+      id="btnPrev"
+    >
+      ANTERIOR
+    </button>
+
+    <button
+      type="button"
+      class="btn-cloud"
+      id="btnNext"
+    >
+      AVANÇAR
+    </button>
+
+    <button
+      type="button"
+      class="btn-cloud"
+      id="btnSalvar"
+      style="display:none"
+    >
+      SALVAR
+    </button>
+
+  </div>
+
+</div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  </div>
+
+<!-- FAB - PRECISA DE AJUDA -->
+
+<a href="/FAQ/" class="faq-fab" aria-label="Precisa de ajuda?">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 16 16"
+    aria-hidden="true"
+  >
+    <path d="M2.678 11.894a1 1 0 0 1 .287.801 11 11 0 0 1-.398 2c1.395-.323 2.247-.697 2.634-.893a1 1 0 0 1 .71-.074A8 8 0 0 0 8 14c3.996 0 7-2.807 7-6s-3.004-6-7-6-7 2.808-7 6c0 1.468.617 2.83 1.678 3.894m-.493 3.905a22 22 0 0 1-.713.129c-.2.032-.352-.176-.273-.362a10 10 0 0 0 .244-.637l.003-.01c.248-.72.45-1.548.524-2.319C.743 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.52.263-1.639.742-3.468 1.105"/>
+  </svg>
+
+  <span class="faq-fab-tooltip">
+    Precisa de ajuda?
+  </span>
+</a>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  const target = document.getElementById("form-foco-solicitacao");
+
+  if (target) {
+
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+  }
+
+});
+// =====================================================
+// OCULTAR CAMPO NATIVO DE ANEXOS DO FORM FSA E
+// Mantém visíveis os cards personalizados .fsa-anexo-card
+// =====================================================
+(function () {
+
+  function ocultarCampoAnexosFSAE() {
+    const formFSA = document.querySelector(
+      "#step2 .fsa-form-sem-anexos"
+    );
+
+    if (!formFSA) return;
+
+    const inputsArquivo = formFSA.querySelectorAll(
+      "input[type='file']"
+    );
+
+    inputsArquivo.forEach(function (input) {
+
+      input.dataset.fsaAnexoOculto = "true";
+      input.disabled = true;
+      input.removeAttribute("required");
+      input.setAttribute("aria-hidden", "true");
+
+      const blocoCampo =
+        input.closest(
+          "tr, .form-group, .entity-form-attachment, .attachment, .attachments, .file-cell"
+        ) ||
+        input.parentElement;
+
+      if (blocoCampo) {
+        blocoCampo.style.setProperty(
+          "display",
+          "none",
+          "important"
+        );
+
+        blocoCampo.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+      }
+
+      // Desabilita eventual validador ASP.NET ligado ao anexo
+      if (
+        typeof Page_Validators !== "undefined" &&
+        typeof ValidatorEnable === "function"
+      ) {
+        Page_Validators.forEach(function (validator) {
+          const campoValidado =
+            validator.controltovalidate ||
+            validator.getAttribute?.("controltovalidate");
+
+          if (campoValidado === input.id) {
+            ValidatorEnable(validator, false);
+          }
+        });
+      }
+    });
+  }
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    ocultarCampoAnexosFSAE
+  );
+
+  window.addEventListener(
+    "load",
+    ocultarCampoAnexosFSAE
+  );
+
+  // O Entity Form pode ser renderizado depois do DOMContentLoaded
+  [300, 700, 1200, 2000, 3500].forEach(function (tempo) {
+    setTimeout(ocultarCampoAnexosFSAE, tempo);
+  });
+
+  const observer = new MutationObserver(function () {
+    ocultarCampoAnexosFSAE();
+  });
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+})();
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+  const STORAGE_KEY = "aegea_unidade_selecionada";
+  const midImage = document.getElementById("midImageUnidade");
+
+  if (!midImage) return;
+
+  function getSelectedUnit() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) || "default";
+    } catch (e) {
+      return "default";
+    }
+  }
+
+  const unidadeSelecionada = getSelectedUnit();
+  const defaultMidImage = midImage.getAttribute("data-default-mid-image") || "";
+
+  if (!unidadeSelecionada || unidadeSelecionada.toLowerCase() === "default") {
+    midImage.src = defaultMidImage;
+    return;
+  }
+
+  const imageMap = {
+    "águas de guariroba": "/centro_guariroba.png",
+    "aguas de guariroba": "/centro_guariroba.png",
+
+    "águas de manaus": "/centro_manaus.png",
+    "aguas de manaus": "/centro_manaus.png",
+
+    "águas do pará": "/centro_para.png",
+    "aguas do para": "/centro_para.png",
+    "águas do para": "/centro_para.png",
+    "aguas do pará": "/centro_para.png",
+
+    "prolagos": "/centro_prolagos.png",
+
+    "corsan": "/corsan-centralized.png"
+  };
+
+  const key = String(unidadeSelecionada).trim().toLowerCase();
+
+  if (imageMap[key]) {
+    midImage.src = imageMap[key];
+  } else {
+    midImage.src = defaultMidImage;
+  }
+});
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+const FLOW_PAGINA = "/_api/cloudflow/v1.0/trigger/c40ce1c6-d918-f111-8342-002248de77b7";
+const FLOW_CANCELAR_POR_PEQUENO_CLIENTE = "/_api/cloudflow/v1.0/trigger/2361651b-5ff6-f011-8406-002248de77b7";
+
+const recordID = "{{ solicitacaoId }}";
+const paginaAtual = "{{ paginaInicial }}";
+const paginaAtualValor = Number("{{ paginaUltimoFormValor }}");
+const statusAtual = Number("{{ statusAtual }}");
+const qtdAnexosAnnotation = Number("{{ qtdAnexos | default: 0 }}");
+
+function isPagina1() { return paginaAtual === "1"; }
+function isPagina2() { return paginaAtual === "2"; }
+function isPagina3() { return paginaAtual === "3"; }
+function isPagina4() { return paginaAtual === "4"; }
+
+const btnNext = document.getElementById("btnNext");
+const btnPrev = document.getElementById("btnPrev");
+const btnSalvar = document.getElementById("btnSalvar");
+
+// =====================================
+// HELPERS CAMPOS / REGRAS GRANDE CLIENTE
+// =====================================
+
+function normalizarTexto(texto) {
+  return (texto || "")
+    .toString()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+}
+
+function obterElementoCampoNoStepAtual(selector) {
+  const step = getStepAtual();
+  if (!step) return null;
+  return step.querySelector(selector) || document.querySelector(selector);
+}
+
+function obterTextoCampo(selector) {
+  const el = obterElementoCampoNoStepAtual(selector);
+  if (!el) return "";
+
+  if (el.tagName === "SELECT") {
+    const opt = el.options[el.selectedIndex];
+    return opt ? (opt.text || "").toString().trim() : "";
+  }
+
+  return (el.value || el.getAttribute("value") || "").toString().trim();
+}
+
+function obterNumeroCampo(selector) {
+  const el = obterElementoCampoNoStepAtual(selector);
+  if (!el) return 0;
+
+  let valor = (el.value || "").toString().trim();
+  if (!valor) return 0;
+
+  valor = valor.replace(/[^\d,.-]/g, "");
+
+  if (valor.indexOf(",") > -1) {
+    valor = valor.replace(/\./g, "").replace(",", ".");
+  }
+
+  const numero = parseFloat(valor);
+  return isNaN(numero) ? 0 : numero;
+}
+
+function obterBooleanRadio(baseId) {
+  const step = getStepAtual();
+
+  let radioMarcado =
+    step?.querySelector("#" + baseId + " input[type='radio']:checked") ||
+    step?.querySelector("input[name='" + baseId + "']:checked") ||
+    document.querySelector("#" + baseId + " input[type='radio']:checked") ||
+    document.querySelector("input[name='" + baseId + "']:checked");
+
+  if (!radioMarcado) return false;
+
+  const valor = normalizarTexto(radioMarcado.value);
+  return valor === "TRUE" || valor === "1" || valor === "SIM" || valor === "YES";
+}
+function obterValorLookup(baseSelector) {
+  const hiddenEl = obterElementoCampoNoStepAtual(baseSelector);
+  const nameEl = obterElementoCampoNoStepAtual(baseSelector + "_name");
+
+  const hiddenValue = hiddenEl ? (hiddenEl.value || "").toString().trim() : "";
+  const nameValue = nameEl ? (nameEl.value || "").toString().trim() : "";
+
+  return {
+    hiddenValue: hiddenValue,
+    nameValue: nameValue,
+    preenchido: hiddenValue !== "" || nameValue !== ""
+  };
+}
+
+function obterValorTextoSimples(selector) {
+  const el = obterElementoCampoNoStepAtual(selector);
+  if (!el) return "";
+
+  return (el.value || "").toString().trim();
+}
+function avaliarRegraGrandeCliente() {
+  const finalidade = normalizarTexto(
+    obterTextoCampo("#cloud_fk_finalidades_solicitacao_name") ||
+    obterTextoCampo("#cloud_fk_finalidades_solicitacao")
+  );
+
+  const tipoCadastro = normalizarTexto(
+    obterTextoCampo("#cloud_tipo_cadastro")
+  );
+
+  const consumoMensal = obterNumeroCampo("#cloud_consumo_mensal");
+  const numeroEconomias = parseInt(obterNumeroCampo("#cloud_numero_economias"), 10) || 0;
+  const areaConstruidaTotal = obterNumeroCampo("#cloud_area_construida_total");
+  const isConglomeradoEmpresarial = obterBooleanRadio("cloud_is_conglomerado_empresarial");
+
+  const regraFinalidadeGrande =
+    finalidade.indexOf("CONDOMINIO") > -1 ||
+    finalidade.indexOf("LOTEAMENTO RESIDENCIAL") > -1 ||
+    finalidade.indexOf("LOTEAMENTO INDUSTRIAL") > -1 ||
+    finalidade.indexOf("INDUSTRIAL") > -1 ||
+    finalidade.indexOf("INSTITUCIONAL") > -1;
+
+  const regraCnpjConsumo =
+    tipoCadastro === "CNPJ" &&
+    consumoMensal >= 100;
+
+  const regraConsumo = consumoMensal > 100;
+
+  const regraNumeroEconomias = numeroEconomias >= 10;
+
+  const regraNumeroEconomiasEConsumo =
+    numeroEconomias >= 1 &&
+    consumoMensal >= 100;
+
+  const regraAreaConstruida = areaConstruidaTotal > 750;
+
+  const regraComercialConglomerado =
+    finalidade.indexOf("COMERCIAL") > -1 &&
+    isConglomeradoEmpresarial === true;
+
+  return (
+    regraFinalidadeGrande ||
+    regraCnpjConsumo ||
+    regraConsumo ||
+    regraNumeroEconomias ||
+    regraNumeroEconomiasEConsumo ||
+    regraAreaConstruida ||
+    regraComercialConglomerado
+  );
+}
+
+// =====================================
+// VALIDAR CAMPOS OBRIGATÓRIOS DO STEP VISÍVEL
+// =====================================
+
+function campoVisivel(el) {
+  if (!el) return false;
+  const style = window.getComputedStyle(el);
+  if (style.display === "none" || style.visibility === "hidden") return false;
+  return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+}
+
+function obterCamposObrigatoriosDoStepAtual() {
+  const step = getStepAtual();
+  if (!step) return [];
+
+  // ETAPA 1 = campos fixos da regra de negócio
+  if (paginaAtual === "1") {
+    return [
+      obterElementoCampoNoStepAtual("#cloud_fk_finalidades_solicitacao_name"),
+      obterElementoCampoNoStepAtual("#cloud_tipo_cadastro"),
+      obterElementoCampoNoStepAtual("#cloud_consumo_mensal"),
+      obterElementoCampoNoStepAtual("#cloud_numero_economias"),
+      obterElementoCampoNoStepAtual("#cloud_area_construida_total"),
+      obterElementoCampoNoStepAtual("input[name='cloud_is_conglomerado_empresarial']")
+    ].filter(Boolean);
+  }
+
+  let campos = Array.from(
+    step.querySelectorAll(
+      "input[required], select[required], textarea[required], .required input, .required select, .required textarea"
+    )
+  );
+
+  campos = campos.filter(function (el, index, arr) {
+    return arr.indexOf(el) === index && !el.disabled;
+  });
+
+  // remove tudo que estiver em linha oculta
+  campos = campos.filter(function (el) {
+    const linha =
+      el.closest("tr") ||
+      el.closest(".form-group") ||
+      el.closest(".control");
+
+    if (linha) {
+      return campoVisivel(linha);
+    }
+
+    return campoVisivel(el);
+  });
+
+  // REGRA ESPECIAL: ETAPA 2 + CPF
+  if (isPagina2()) {
+    const tipoCadastro = normalizarTexto(
+      obterTextoCampo("#cloud_tipo_cadastro")
+    );
+
+    if (tipoCadastro === "CPF") {
+      const seletoresIgnorados = [
+        "#cloud_cnpj_construtora",
+        "#cloud_nome_resp_faturamento",
+        "#cloud_nome_construtora",
+        "#cloud_cnpj_construtora_name",
+        "#cloud_nome_resp_faturamento_name",
+        "#cloud_nome_construtora_name"
+      ];
+
+      campos = campos.filter(function (el) {
+        const deveIgnorar = seletoresIgnorados.some(function (selector) {
+          const alvo = step.querySelector(selector) || document.querySelector(selector);
+          if (!alvo) return false;
+
+          const linhaDoAlvo =
+            alvo.closest("tr") ||
+            alvo.closest(".form-group") ||
+            alvo.closest(".control");
+
+          const linhaDoCampo =
+            el.closest("tr") ||
+            el.closest(".form-group") ||
+            el.closest(".control");
+
+          return (
+            el === alvo ||
+            alvo.contains(el) ||
+            (linhaDoAlvo && linhaDoCampo && linhaDoAlvo === linhaDoCampo)
+          );
+        });
+
+        return !deveIgnorar;
+      });
+    }
+  }
+
+  return campos;
+}
+
+function campoObrigatorioPreenchido(el) {
+  if (!el || el.disabled) return true;
+
+  const tipo = (el.type || "").toLowerCase();
+  const tag = (el.tagName || "").toLowerCase();
+
+  if (tipo === "radio") {
+    const nome = el.name;
+    if (!nome) return !!el.checked;
+
+    const radios = document.querySelectorAll('input[type="radio"][name="' + nome + '"]');
+    return Array.from(radios).some(function (r) {
+      return !r.disabled && r.checked;
+    });
+  }
+
+  if (tipo === "checkbox") {
+    return el.checked;
+  }
+
+  if (tag === "select") {
+    const valor = (el.value || "").trim();
+    return valor !== "" && valor !== "null" && valor !== "-1";
+  }
+
+  // lookup hidden + lookup _name
+  if (el.id && !el.value && document.getElementById(el.id + "_name")) {
+    const nomeLookup = document.getElementById(el.id + "_name");
+    return !!((nomeLookup.value || "").trim());
+  }
+
+  return (el.value || "").trim() !== "";
+}
+
+function todosObrigatoriosPreenchidosNoStepAtual() {
+  if (isPagina1()) {
+    const finalidadeLookup = obterValorLookup("#cloud_fk_finalidades_solicitacao");
+    const tipoCadastro = obterValorTextoSimples("#cloud_tipo_cadastro");
+    const consumoMensal = obterValorTextoSimples("#cloud_consumo_mensal");
+    const numeroEconomias = obterValorTextoSimples("#cloud_numero_economias");
+    const areaConstruida = obterValorTextoSimples("#cloud_area_construida_total");
+
+    const radioMarcado =
+      document.querySelector("#cloud_is_conglomerado_empresarial input[type='radio']:checked") ||
+      document.querySelector("input[name='cloud_is_conglomerado_empresarial']:checked");
+
+    const preenchido = !!(
+      finalidadeLookup.preenchido &&
+      tipoCadastro !== "" &&
+      consumoMensal !== "" &&
+      numeroEconomias !== "" &&
+      areaConstruida !== "" &&
+      radioMarcado
+    );
+
+
+    return preenchido;
+  }
+
+  const campos = obterCamposObrigatoriosDoStepAtual();
+  if (!campos.length) return false;
+
+  for (let i = 0; i < campos.length; i++) {
+    if (!campoObrigatorioPreenchido(campos[i])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function etapa2TemAnexo() {
+  const lista =
+    document.getElementById(
+      "listaAnexosFSA"
+    );
+
+  if (!lista) {
+    return false;
+  }
+
+  /*
+   * Um card em exclusão não conta como
+   * anexo válido.
+   */
+  const anexosValidos =
+    lista.querySelectorAll(
+      ".fsa-anexo-card:not(.is-deleting)"
+    );
+
+  return anexosValidos.length >= 1;
+}
+
+function etapa2FSAEValida() {
+  const obrigatorios =
+    obterObrigatoriosVisiveisStep2();
+
+  const todosPreenchidos =
+    obrigatorios.length > 0 &&
+    obrigatorios.every(
+      campoObrigatorioVisivelPreenchido
+    );
+
+  const possuiErros =
+    step2PossuiErroVisivel();
+
+  const possuiAnexo =
+    etapa2TemAnexo();
+
+  /*
+   * Diagnóstico no console.
+   * Ajuda a identificar exatamente
+   * qual condição ainda está bloqueando.
+   */
+  console.log(
+    "Validação AVANÇAR — Etapa 2:",
+    {
+      quantidadeObrigatorios:
+        obrigatorios.length,
+
+      todosPreenchidos:
+        todosPreenchidos,
+
+      possuiErros:
+        possuiErros,
+
+      possuiAnexo:
+        possuiAnexo
+    }
+  );
+
+  return (
+    todosPreenchidos &&
+    !possuiErros &&
+    possuiAnexo
+  );
+}
+
+
+window.diagnosticarValidacaoFSA2 =
+  function () {
+    const obrigatorios =
+      obterObrigatoriosVisiveisStep2();
+
+    console.table(
+      obrigatorios.map(
+        function (campo) {
+          return {
+            id:
+              campo.id || "",
+
+            nome:
+              campo.name || "",
+
+            tipo:
+              campo.type ||
+              campo.tagName,
+
+            valor:
+              campo.value || "",
+
+            preenchido:
+              campoObrigatorioVisivelPreenchido(
+                campo
+              ),
+
+            ariaInvalid:
+              campo.getAttribute(
+                "aria-invalid"
+              ),
+
+            classes:
+              campo.className || ""
+          };
+        }
+      )
+    );
+
+    console.log({
+      possuiAnexo:
+        etapa2TemAnexo(),
+
+      possuiErro:
+        step2PossuiErroVisivel(),
+
+      etapaValida:
+        etapa2FSAEValida()
+    });
+  };
+// ======================================================
+// VALIDAÇÃO COMPLETA DO FORM 2 — FSA E
+// ======================================================
+
+function obterStep2FSAE() {
+  return document.getElementById("step2");
+}
+
+function elementoRealmenteVisivel(elemento) {
+  if (!elemento) {
+    return false;
+  }
+
+  if (
+    elemento.hidden === true ||
+    String(elemento.type || "").toLowerCase() === "hidden"
+  ) {
+    return false;
+  }
+
+  /*
+   * Verifica o próprio elemento e os ancestrais.
+   * Não verifica opacity, porque radios e checkboxes
+   * personalizados podem possuir opacity: 0.
+   */
+  let atual = elemento;
+
+  while (
+    atual &&
+    atual !== document.body
+  ) {
+    const estilo =
+      window.getComputedStyle(atual);
+
+    if (
+      estilo.display === "none" ||
+      estilo.visibility === "hidden"
+    ) {
+      return false;
+    }
+
+    atual = atual.parentElement;
+  }
+
+  /*
+   * Para radio e checkbox, considera o container
+   * visual, pois o input pode ter tamanho zero.
+   */
+  const tipo =
+    String(elemento.type || "")
+      .toLowerCase();
+
+  if (
+    tipo === "radio" ||
+    tipo === "checkbox"
+  ) {
+    const container =
+      elemento.closest(
+        "td, .cell, .form-group, .control, fieldset"
+      );
+
+    if (container) {
+      return !!(
+        container.offsetWidth ||
+        container.offsetHeight ||
+        container.getClientRects().length
+      );
+    }
+  }
+
+  return !!(
+    elemento.offsetWidth ||
+    elemento.offsetHeight ||
+    elemento.getClientRects().length
+  );
+}
+
+function campoObrigatorioVisivelPreenchido(campo) {
+  if (
+    !campo ||
+    campo.disabled ||
+    !elementoRealmenteVisivel(campo)
+  ) {
+    return true;
+  }
+
+  const tipo =
+    String(campo.type || "")
+      .toLowerCase();
+
+  const tag =
+    String(campo.tagName || "")
+      .toLowerCase();
+
+  /*
+   * RADIO
+   */
+  if (tipo === "radio") {
+    if (!campo.name) {
+      return campo.checked;
+    }
+
+    const grupo =
+      document.querySelectorAll(
+        'input[type="radio"][name="' +
+        CSS.escape(campo.name) +
+        '"]'
+      );
+
+    return Array.from(grupo).some(
+      function (radio) {
+        return (
+          !radio.disabled &&
+          elementoRealmenteVisivel(radio) &&
+          radio.checked
+        );
+      }
+    );
+  }
+
+  /*
+   * CHECKBOX
+   */
+  if (tipo === "checkbox") {
+    return campo.checked;
+  }
+
+  /*
+   * SELECT
+   */
+  if (tag === "select") {
+    const valor =
+      String(campo.value || "")
+        .trim();
+
+    return (
+      valor !== "" &&
+      valor !== "null" &&
+      valor !== "-1"
+    );
+  }
+
+  /*
+   * LOOKUP DO POWER PAGES
+   */
+  if (campo.id) {
+    const lookupNome =
+      document.getElementById(
+        campo.id + "_name"
+      );
+
+    if (lookupNome) {
+      return !!(
+        String(
+          campo.value ||
+          lookupNome.value ||
+          ""
+        ).trim()
+      );
+    }
+  }
+
+  return (
+    String(campo.value || "")
+      .trim() !== ""
+  );
+}
+
+function obterObrigatoriosVisiveisStep2() {
+  const step2 =
+    obterStep2FSAE();
+
+  if (!step2) {
+    return [];
+  }
+
+  const camposEncontrados =
+    new Set();
+
+  function adicionarCampo(campo) {
+    if (!campo) {
+      return;
+    }
+
+    let campoReal =
+      campo;
+
+    /*
+     * Lookup do Power Pages:
+     * o GUID fica em input hidden e o texto
+     * visível fica no campo terminado em _name.
+     */
+    if (
+      String(campo.type || "")
+        .toLowerCase() === "hidden" &&
+      campo.id
+    ) {
+      const campoNome =
+        document.getElementById(
+          campo.id + "_name"
+        );
+
+      if (campoNome) {
+        campoReal =
+          campoNome;
+      }
+    }
+
+    const tag =
+      String(campoReal.tagName || "")
+        .toLowerCase();
+
+    if (
+      ![
+        "input",
+        "select",
+        "textarea"
+      ].includes(tag)
+    ) {
+      return;
+    }
+
+    if (
+      campoReal.disabled ||
+      campoReal.dataset
+        .fsaAnexoOculto === "true"
+    ) {
+      return;
+    }
+
+    if (
+      !elementoRealmenteVisivel(
+        campoReal
+      )
+    ) {
+      return;
+    }
+
+    camposEncontrados.add(
+      campoReal
+    );
+  }
+
+  /*
+   * Obrigatórios indicados diretamente
+   * no campo.
+   */
+  step2
+    .querySelectorAll(
+      [
+        "input[required]",
+        "select[required]",
+        "textarea[required]",
+        "input[aria-required='true']",
+        "select[aria-required='true']",
+        "textarea[aria-required='true']"
+      ].join(",")
+    )
+    .forEach(adicionarCampo);
+
+  /*
+   * Obrigatórios indicados pela classe .required
+   * no label, célula ou container.
+   */
+  step2
+    .querySelectorAll(".required")
+    .forEach(function (elementoRequired) {
+
+      if (
+        elementoRequired.matches(
+          "input, select, textarea"
+        )
+      ) {
+        adicionarCampo(
+          elementoRequired
+        );
+
+        return;
+      }
+
+      /*
+       * Label com atributo for.
+       */
+      if (
+        elementoRequired.tagName ===
+        "LABEL"
+      ) {
+        const idCampo =
+          elementoRequired.getAttribute(
+            "for"
+          );
+
+        if (idCampo) {
+          adicionarCampo(
+            document.getElementById(
+              idCampo
+            )
+          );
+        }
+      }
+
+      /*
+       * Campo dentro do próprio container.
+       */
+      elementoRequired
+        .querySelectorAll(
+          "input, select, textarea"
+        )
+        .forEach(adicionarCampo);
+
+      /*
+       * Alguns formulários aplicam .required
+       * no label e deixam o campo em um bloco irmão.
+       */
+      const bloco =
+        elementoRequired.closest(
+          "td, .cell, .form-group"
+        );
+
+      if (bloco) {
+        bloco
+          .querySelectorAll(
+            "input, select, textarea"
+          )
+          .forEach(adicionarCampo);
+      }
+    });
+
+  /*
+   * Obrigatórios indicados por
+   * RequiredFieldValidator do Power Pages.
+   */
+  if (
+    typeof window.Page_Validators !==
+      "undefined" &&
+    Array.isArray(
+      window.Page_Validators
+    )
+  ) {
+    window.Page_Validators.forEach(
+      function (validator) {
+        if (!validator) {
+          return;
+        }
+
+        const idCampo =
+          validator.controltovalidate ||
+          validator.getAttribute?.(
+            "controltovalidate"
+          );
+
+        if (!idCampo) {
+          return;
+        }
+
+        const nomeFuncao =
+          validator.evaluationfunction
+            ?.name ||
+          "";
+
+        const textoValidador =
+          [
+            validator.id || "",
+            validator.errormessage || "",
+            validator.innerText || "",
+            nomeFuncao
+          ]
+            .join(" ")
+            .toLowerCase();
+
+        const validadorObrigatorio =
+          /requiredfieldvalidator/.test(
+            textoValidador
+          ) ||
+          /obrigat[oó]ri/.test(
+            textoValidador
+          ) ||
+          /\brequired\b/.test(
+            textoValidador
+          ) ||
+          /preencha/.test(
+            textoValidador
+          );
+
+        if (!validadorObrigatorio) {
+          return;
+        }
+
+        const campo =
+          document.getElementById(
+            idCampo
+          );
+
+        if (
+          campo &&
+          step2.contains(campo)
+        ) {
+          adicionarCampo(
+            campo
+          );
+        }
+      }
+    );
+  }
+
+  return Array.from(
+    camposEncontrados
+  );
+}
+
+
+function textoErroVisivel(elemento) {
+  if (!elemento) {
+    return false;
+  }
+
+  const texto =
+    String(
+      elemento.innerText ||
+      elemento.textContent ||
+      ""
+    ).trim();
+
+  if (!texto) {
+    return false;
+  }
+
+  return elementoRealmenteVisivel(
+    elemento
+  );
+}
+
+function step2PossuiErroVisivel() {
+  const step2 =
+    obterStep2FSAE();
+
+  if (!step2) {
+    return true;
+  }
+
+  const camposVisiveis =
+    Array.from(
+      step2.querySelectorAll(
+        "input, select, textarea"
+      )
+    ).filter(function (campo) {
+      return (
+        !campo.disabled &&
+        campo.dataset
+          .fsaAnexoOculto !== "true" &&
+        elementoRealmenteVisivel(
+          campo
+        )
+      );
+    });
+
+  /*
+   * Validação nativa do navegador:
+   * required, pattern, min, max, datas etc.
+   */
+  const possuiErroNativo =
+    camposVisiveis.some(
+      function (campo) {
+        if (
+          campo.willValidate === false ||
+          typeof campo.checkValidity !==
+            "function"
+        ) {
+          return false;
+        }
+
+        return !campo.checkValidity();
+      }
+    );
+
+  if (possuiErroNativo) {
+    return true;
+  }
+
+  /*
+   * Campos marcados explicitamente
+   * como inválidos.
+   */
+  const possuiCampoMarcado =
+    camposVisiveis.some(
+      function (campo) {
+        return (
+          campo.getAttribute(
+            "aria-invalid"
+          ) === "true" ||
+          campo.classList.contains(
+            "input-validation-error"
+          ) ||
+          campo.classList.contains(
+            "is-invalid"
+          )
+        );
+      }
+    );
+
+  if (possuiCampoMarcado) {
+    return true;
+  }
+
+  /*
+   * Page_Validators:
+   * somente bloqueia quando o campo relacionado
+   * está visível e a mensagem do validador
+   * também está realmente aparecendo.
+   */
+  if (
+    typeof window.Page_Validators !==
+      "undefined" &&
+    Array.isArray(
+      window.Page_Validators
+    )
+  ) {
+    const possuiValidadorVisivelInvalido =
+      window.Page_Validators.some(
+        function (validator) {
+          if (
+            !validator ||
+            validator.enabled === false ||
+            validator.isvalid !== false
+          ) {
+            return false;
+          }
+
+          const idCampo =
+            validator.controltovalidate ||
+            validator.getAttribute?.(
+              "controltovalidate"
+            );
+
+          const campoRelacionado =
+            idCampo
+              ? document.getElementById(
+                  idCampo
+                )
+              : null;
+
+          if (
+            campoRelacionado &&
+            !step2.contains(
+              campoRelacionado
+            )
+          ) {
+            return false;
+          }
+
+          /*
+           * Lookup: usa o campo visual _name.
+           */
+          let campoVisual =
+            campoRelacionado;
+
+          if (
+            campoRelacionado &&
+            String(
+              campoRelacionado.type || ""
+            ).toLowerCase() === "hidden"
+          ) {
+            campoVisual =
+              document.getElementById(
+                campoRelacionado.id +
+                "_name"
+              ) ||
+              campoRelacionado;
+          }
+
+          if (
+            campoVisual &&
+            !elementoRealmenteVisivel(
+              campoVisual
+            )
+          ) {
+            return false;
+          }
+
+          const texto =
+            String(
+              validator.innerText ||
+              validator.textContent ||
+              validator.errormessage ||
+              ""
+            )
+              .replace(/\s+/g, " ")
+              .trim();
+
+          /*
+           * Um isvalid falso antigo não bloqueia
+           * quando a mensagem não está aparecendo.
+           */
+          return (
+            texto !== "" &&
+            elementoRealmenteVisivel(
+              validator
+            )
+          );
+        }
+      );
+
+    if (
+      possuiValidadorVisivelInvalido
+    ) {
+      return true;
+    }
+  }
+
+  /*
+   * Mensagens realmente relacionadas a erro.
+   *
+   * Não usa mais:
+   * .has-error genérico
+   * [role='alert'] genérico
+   */
+  const seletoresErro = [
+    ".validation-summary-errors",
+    ".field-validation-error",
+    ".alert-danger",
+    ".notification.error",
+    ".error-message",
+    ".invalid-feedback",
+    ".validation-message",
+    ".text-danger",
+    "span.validator",
+    "span[id*='Validator']",
+    "span[id*='validator']"
+  ].join(",");
+
+  const mensagens =
+    Array.from(
+      step2.querySelectorAll(
+        seletoresErro
+      )
+    );
+
+  const possuiMensagemErro =
+    mensagens.some(
+      function (mensagem) {
+        if (
+          !elementoRealmenteVisivel(
+            mensagem
+          )
+        ) {
+          return false;
+        }
+
+        const texto =
+          String(
+            mensagem.innerText ||
+            mensagem.textContent ||
+            ""
+          )
+            .replace(/\s+/g, " ")
+            .trim();
+
+        if (!texto) {
+          return false;
+        }
+
+        /*
+         * Somente textos com característica
+         * real de erro bloqueiam o avanço.
+         */
+        return (
+          /inv[aá]lid[oa]/i.test(texto) ||
+          /obrigat[oó]ri/i.test(texto) ||
+          /\bcpf\b/i.test(texto) ||
+          /\bcnpj\b/i.test(texto) ||
+          /\bdata\b/i.test(texto) ||
+          /formato/i.test(texto) ||
+          /incorret[oa]/i.test(texto) ||
+          /n[aã]o corresponde/i.test(texto) ||
+          /n[aã]o permitido/i.test(texto) ||
+          /n[aã]o pode/i.test(texto) ||
+          /deve ser/i.test(texto) ||
+          /preencha/i.test(texto)
+        );
+      }
+    );
+
+  return possuiMensagemErro;
+}
+
+function atualizarEstadoBotoesNavegacao() {
+  if (isPagina4()) {
+    return;
+  }
+
+  /*
+   * Durante o upload, nenhuma validação pode
+   * reativar os botões da navegação.
+   */
+  if (
+    document.documentElement
+      .dataset
+      .fsaUploadProcessando ===
+    "true"
+  ) {
+    [
+      btnPrev,
+      btnNext,
+      btnSalvar,
+      document.getElementById(
+        "btnLimparAnexosFSA"
+      )
+    ].forEach(
+      function (botao) {
+        if (!botao) {
+          return;
+        }
+
+        botao.disabled =
+          true;
+
+        botao.setAttribute(
+          "aria-disabled",
+          "true"
+        );
+      }
+    );
+
+    return;
+  }
+
+  let podeAvancar = false;
+
+  /*
+   * ETAPA 2:
+   * usa a validação completa do Form FSA E.
+   */
+  if (isPagina2()) {
+    podeAvancar =
+      etapa2FSAEValida();
+  } else {
+    const campos =
+      obterCamposObrigatoriosDoStepAtual();
+
+    podeAvancar =
+      campos.length > 0 &&
+      campos.every(
+        campoObrigatorioPreenchido
+      );
+  }
+
+  if (
+    btnNext &&
+    (
+      isPagina1() ||
+      isPagina2()
+    )
+  ) {
+    btnNext.disabled =
+      !podeAvancar;
+
+    btnNext.classList.toggle(
+      "btn-cloud-disabled",
+      !podeAvancar
+    );
+
+    btnNext.setAttribute(
+      "aria-disabled",
+      String(!podeAvancar)
+    );
+
+    btnNext.dataset.blocked =
+      String(!podeAvancar);
+  }
+
+  if (
+    btnSalvar &&
+    isPagina3()
+  ) {
+    btnSalvar.disabled =
+      !podeAvancar;
+
+    btnSalvar.classList.toggle(
+      "btn-cloud-disabled",
+      !podeAvancar
+    );
+
+    btnSalvar.setAttribute(
+      "aria-disabled",
+      String(!podeAvancar)
+    );
+  }
+}
+
+function observarAlteracoesNaListaAnexos() {
+  const lista =
+    document.getElementById(
+      "listaAnexosFSA"
+    );
+
+  if (!lista) {
+    return;
+  }
+
+  if (
+    lista.dataset.observadorBotaoAvancar ===
+    "true"
+  ) {
+    return;
+  }
+
+  lista.dataset.observadorBotaoAvancar =
+    "true";
+
+  const observer =
+    new MutationObserver(
+      function () {
+        atualizarEstadoBotoesNavegacao();
+      }
+    );
+
+  observer.observe(
+    lista,
+    {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [
+        "class"
+      ]
+    }
+  );
+
+  /*
+   * Executa uma primeira validação
+   * com os anexos já carregados.
+   */
+  atualizarEstadoBotoesNavegacao();
+}
+
+observarAlteracoesNaListaAnexos();
+
+setTimeout(
+  observarAlteracoesNaListaAnexos,
+  300
+);
+
+setTimeout(
+  observarAlteracoesNaListaAnexos,
+  800
+);
+
+setTimeout(
+  observarAlteracoesNaListaAnexos,
+  1500
+);
+
+function marcarBotaoComoProcessando(botao, texto) {
+  if (!botao) return;
+  botao.dataset.processing = "true";
+  botao.dataset.blocked = "true";
+  botao.setAttribute("aria-disabled", "true");
+  botao.classList.add("btn-cloud-processing");
+  botao.classList.remove("btn-cloud-disabled");
+  botao.textContent = texto || "PROCESSANDO...";
+}
+function restaurarBotao(botao, textoOriginal) {
+  if (!botao) return;
+  botao.dataset.processing = "false";
+  botao.classList.remove("btn-cloud-processing");
+  botao.textContent = textoOriginal;
+  atualizarEstadoBotoesNavegacao();
+}
+
+
+function registrarEventosValidacaoStepAtual() {
+  const step2 =
+    obterStep2FSAE();
+
+  if (!step2) {
+    return;
+  }
+
+  let temporizador = null;
+
+  function agendarValidacao() {
+    window.clearTimeout(
+      temporizador
+    );
+
+    temporizador =
+      window.setTimeout(
+        atualizarEstadoBotoesNavegacao,
+        80
+      );
+  }
+
+  step2.addEventListener(
+    "input",
+    agendarValidacao,
+    true
+  );
+
+  step2.addEventListener(
+    "change",
+    agendarValidacao,
+    true
+  );
+
+  step2.addEventListener(
+    "blur",
+    agendarValidacao,
+    true
+  );
+
+  step2.addEventListener(
+    "keyup",
+    agendarValidacao,
+    true
+  );
+
+  /*
+   * Detecta quando CPF, CNPJ, data ou
+   * outro script cria/remove mensagens.
+   */
+  const observer =
+    new MutationObserver(
+      function () {
+        agendarValidacao();
+      }
+    );
+
+  observer.observe(
+    step2,
+    {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [
+        "class",
+        "style",
+        "aria-invalid",
+        "hidden",
+        "disabled"
+      ]
+    }
+  );
+
+  atualizarEstadoBotoesNavegacao();
+
+  [
+    300,
+    700,
+    1200,
+    2000,
+    3500
+  ].forEach(
+    function (tempo) {
+      window.setTimeout(
+        atualizarEstadoBotoesNavegacao,
+        tempo
+      );
+    }
+  );
+}
+
+function executarFlowCancelarPequenoCliente(callback) {
+  const payload = {
+    eventData: JSON.stringify({
+      RecordID: recordID
+    })
+  };
+
+  if (!window.shell || typeof shell.ajaxSafePost !== "function") {
+    alert("Contexto de segurança do Power Pages não disponível.");
+    return;
+  }
+
+  shell.ajaxSafePost({
+    type: "POST",
+    url: FLOW_CANCELAR_POR_PEQUENO_CLIENTE,
+    contentType: "application/json",
+    data: JSON.stringify(payload),
+    processData: false
+  })
+  .done(function () {
+    if (callback) callback();
+  })
+  .fail(function (xhr) {
+    console.error("Erro Flow cancelamento pequeno cliente:", xhr);
+    alert("Erro ao executar o fluxo de cancelamento da solicitação.");
+  });
+}
+
+
+const headerFSA = document.getElementById("fsaHeader");
+
+const navWizardButtons = document.getElementById("navWizardButtons");
+
+
+
+// =============================
+// CONTROLE PAGINA 4
+// =============================
+
+if (isPagina4()) {
+
+headerFSA?.style.setProperty("display","none","important");
+
+document.querySelector("#step1")?.style.setProperty("display","none","important");
+document.querySelector("#step2")?.style.setProperty("display","none","important");
+document.querySelector("#step3")?.style.setProperty("display","none","important");
+
+btnPrev?.style.setProperty("display","none","important");
+btnNext?.style.setProperty("display","none","important");
+btnSalvar?.style.setProperty("display","none","important");
+
+document.querySelector(".ppFlexContainer button")
+?.style.setProperty("display","none","important");
+
+navWizardButtons?.style.setProperty("display","none","important");
+
+setTimeout(()=>{
+btnPrev?.style.setProperty("display","none","important");
+btnNext?.style.setProperty("display","none","important");
+btnSalvar?.style.setProperty("display","none","important");
+},500)
+
+}
+
+// =====================================
+// CONTROLAR VISIBILIDADE DOS BOTÕES
+// =====================================
+
+function ajustarBotoes() {
+  if (!btnNext || !btnSalvar) return;
+
+  if (isPagina3()) {
+    btnNext.style.setProperty("display", "none", "important");
+    btnSalvar.style.setProperty("display", "inline-flex", "important");
+  } else {
+    btnNext.style.setProperty("display", "inline-flex", "important");
+    btnSalvar.style.setProperty("display", "none", "important");
+  }
+
+  atualizarEstadoBotoesNavegacao();
+}
+
+ajustarBotoes();
+
+setTimeout(ajustarBotoes,200);
+setTimeout(ajustarBotoes,600);
+setTimeout(ajustarBotoes,1200);
+
+// =====================================
+// CORRIGIR VISIBILIDADE BOTÃO ANTERIOR
+// =====================================
+
+function ajustarBotaoAnterior() {
+  if (!btnPrev) return;
+
+  if (isPagina1()) {
+    btnPrev.style.setProperty("display", "none", "important");
+  } else {
+    btnPrev.style.setProperty("display", "inline-flex", "important");
+  }
+}
+
+ajustarBotaoAnterior();
+
+// executa novamente após render do entityform
+setTimeout(ajustarBotaoAnterior, 800);
+// executa várias vezes porque o entityform re-renderiza
+registrarEventosValidacaoStepAtual();
+setTimeout(atualizarEstadoBotoesNavegacao, 300);
+setTimeout(atualizarEstadoBotoesNavegacao, 900);
+setTimeout(atualizarEstadoBotoesNavegacao, 1600);
+setTimeout(atualizarEstadoBotoesNavegacao, 2500);
+setTimeout(atualizarEstadoBotoesNavegacao, 4000);
+
+setTimeout(ajustarBotaoAnterior,200);
+setTimeout(ajustarBotaoAnterior,600);
+setTimeout(ajustarBotaoAnterior,1200);
+setTimeout(ajustarBotaoAnterior,2000);
+
+// executa imediatamente
+ajustarBotaoAnterior();
+
+// executa novamente após render do entityform
+setTimeout(ajustarBotaoAnterior, 800);
+
+  // =============================
+  // LOCALIZAR BOTÃO ENVIAR
+  // =============================
+
+  function getSubmitFormAtual() {
+
+    const stepVisivel =
+      document.querySelector("#step1:not([style*='display:none'])") ||
+      document.querySelector("#step2:not([style*='display:none'])") ||
+      document.querySelector("#step3:not([style*='display:none'])");
+
+    if (!stepVisivel) return null;
+
+    return stepVisivel.querySelector("#UpdateButton")
+      || stepVisivel.querySelector("#InsertButton")
+      || stepVisivel.querySelector('input[id$="UpdateButton"]')
+      || stepVisivel.querySelector('input[id$="InsertButton"]')
+      || stepVisivel.querySelector('button[type="submit"]')
+      || stepVisivel.querySelector('input[type="submit"]');
+
+  }
+  function getPRM() {
+    try {
+      if (
+        window.Sys &&
+        Sys.WebForms &&
+        Sys.WebForms.PageRequestManager
+      ) {
+        return Sys.WebForms.PageRequestManager.getInstance();
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function getStepAtual() {
+    return document.querySelector(".fsa-step.active")
+      || document.querySelector("#step1:not([style*='display:none'])")
+      || document.querySelector("#step2:not([style*='display:none'])")
+      || document.querySelector("#step3:not([style*='display:none'])")
+      || document.querySelector(".power-pages-form-container");
+  }
+
+  function isVisivel(el) {
+    return !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+  }
+
+  function formTemErroAtual() {
+    const contexto = getStepAtual();
+    if (!contexto) return false;
+
+    const resumoErro = contexto.querySelector(
+      ".validation-summary-errors, .alert-danger, .notification.error, #ValidationSummary"
+    );
+
+    if (
+      resumoErro &&
+      resumoErro.innerText &&
+      resumoErro.innerText.trim().length > 0 &&
+      isVisivel(resumoErro)
+    ) {
+      return true;
+    }
+
+    const campoErro = contexto.querySelector(
+      ".input-validation-error, .field-validation-error, .has-error"
+    );
+
+    return !!campoErro;
+  }
+
+  function restaurarScroll(posY) {
+    window.scrollTo(0, posY);
+  }
+
+  function focarPrimeiroErroSemScroll(posY) {
+    const contexto = getStepAtual();
+    if (!contexto) return;
+
+    const alvo =
+      contexto.querySelector("input.input-validation-error, select.input-validation-error, textarea.input-validation-error")
+      || contexto.querySelector(".has-error input, .has-error select, .has-error textarea");
+
+    if (!alvo) return;
+
+    try {
+      alvo.focus({ preventScroll: true });
+    } catch (e) {
+      try { alvo.focus(); } catch (_) {}
+      restaurarScroll(posY);
+    }
+  }
+
+function submeterComProtecaoScroll(submitBtn, onSuccess) {
+  if (!submitBtn) {
+    alert("Botão ENVIAR do formulário não encontrado.");
+    return;
+  }
+
+  const scrollAntes = window.pageYOffset || document.documentElement.scrollTop || 0;
+  const prm = getPRM();
+  let processado = false;
+
+  function finalizar() {
+    if (processado) return;
+    processado = true;
+
+    if (formTemErroAtual()) {
+      restaurarScroll(scrollAntes);
+
+      setTimeout(function () {
+        focarPrimeiroErroSemScroll(scrollAntes);
+        restaurarScroll(scrollAntes);
+      }, 30);
+
+      if (isPagina1() || isPagina2()) {
+        restaurarBotao(btnNext, "AVANÇAR");
+      }
+
+      if (isPagina3()) {
+        restaurarBotao(btnSalvar, "SALVAR");
+      }
+
+      return;
+    }
+
+    if (typeof onSuccess === "function") {
+      onSuccess();
+    }
+  }
+
+  if (prm) {
+    const handler = function () {
+      prm.remove_endRequest(handler);
+      finalizar();
+    };
+
+    prm.add_endRequest(handler);
+  }
+
+  setTimeout(function () {
+    if (formTemErroAtual()) {
+      finalizar();
+    }
+  }, 120);
+
+  submitBtn.click();
+}
+
+
+
+  // =============================
+  // EXECUTAR FLOW
+  // =============================
+
+  function executarFlow(paginaDestino, callback) {
+
+      const mapaReferencia = {
+        "1": "A",
+        "2": "B",
+        "3": "C"
+      };
+
+      const referenciaFlow = mapaReferencia[String(paginaDestino)] || String(paginaDestino);
+
+      const payload = {
+        eventData: JSON.stringify({
+          RecordID: recordID,
+          Pagina: referenciaFlow
+        })
+      };
+
+    if (!window.shell || typeof shell.ajaxSafePost !== "function") {
+      alert("Contexto de segurança do Power Pages não disponível.");
+      return;
+    }
+
+    shell.ajaxSafePost({
+      type: "POST",
+      url: FLOW_PAGINA,
+      contentType: "application/json",
+      data: JSON.stringify(payload),
+      processData: false
+    })
+    .done(function () {
+
+      console.log("FLOW executado");
+
+      if (callback) callback();
+
+    })
+    .fail(function (xhr) {
+
+      console.error("Erro Flow:", xhr);
+      alert("Erro ao executar fluxo.");
+
+    });
+
+  }
+
+
+
+
+// =============================
+// BOTÃO SALVAR
+// =============================
+// =============================
+// BOTÃO SALVAR - NOVO BLOCO LIMPO
+// =============================
+if (btnSalvar) {
+
+  const btnSalvarNovo = btnSalvar.cloneNode(true);
+  btnSalvar.parentNode.replaceChild(btnSalvarNovo, btnSalvar);
+
+  btnSalvarNovo.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const submitBtn = getSubmitFormAtual();
+    if (!submitBtn) {
+      alert("Botão ENVIAR do formulário da etapa 3 não foi encontrado.");
+      return;
+    }
+
+    const preenchido = todosObrigatoriosPreenchidosNoStepAtual();
+
+      if (!preenchido) {
+        alert("Preencha todos os campos obrigatórios da etapa.");
+        return;
+      }
+
+      
+
+    btnSalvarNovo.textContent = "PROCESSANDO...";
+    btnSalvarNovo.disabled = true;
+
+    executarFlow("4", function () {
+      submeterComProtecaoScroll(submitBtn, function () {
+        window.location.reload();
+      });
+    });
+  });
+
+}
+function abrirModalRetornoPagina3(onConfirmar) {
+  const modalExistente = document.getElementById("modal-retorno-pagina3");
+  if (modalExistente) modalExistente.remove();
+
+  const modal = document.createElement("div");
+  modal.id = "modal-retorno-pagina3";
+
+  modal.innerHTML = `
+    <div class="pp-modal-backdrop">
+      <div class="pp-modal">
+        <h3>Atenção!</h3>
+
+        <p>
+          Ao retornar para a etapa anterior os anexos serão descartados e será necessário
+          anexar novamente os arquivos. Deseja retornar para a etapa 2?
+        </p>
+
+        <div class="pp-modal-actions">
+          <button id="btnCancelarRetornoPagina3" class="btn-cloud-outline">
+            CANCELAR
+          </button>
+
+          <button id="btnConfirmarRetornoPagina3" class="btn-cloud">
+            CONFIRMAR
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  document.body.style.overflow = "hidden";
+
+  function fecharModal() {
+    document.body.style.overflow = "";
+    modal.remove();
+  }
+
+  document.getElementById("btnCancelarRetornoPagina3").onclick = function () {
+    fecharModal();
+  };
+
+  document.getElementById("btnConfirmarRetornoPagina3").onclick = function () {
+    fecharModal();
+    if (typeof onConfirmar === "function") {
+      onConfirmar();
+    }
+  };
+
+  const backdrop = modal.querySelector(".pp-modal-backdrop");
+  backdrop.addEventListener("click", function (e) {
+    if (e.target === backdrop) {
+      fecharModal();
+    }
+  });
+}
+
+// =============================
+// BOTÃO ANTERIOR
+// =============================
+if (btnPrev) {
+
+  btnPrev.addEventListener("click", function (e) {
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    function executarAnteriorOriginal() {
+      btnPrev.disabled = true;
+
+      let paginaDestino = "1";
+
+      if (isPagina2()) {
+        paginaDestino = "1";
+      }
+
+      if (isPagina3()) {
+        paginaDestino = "2";
+      }
+
+      console.log("Voltando etapa -> Pagina:", paginaDestino);
+
+      executarFlow(paginaDestino, function () {
+
+        const urlAtual = new URL(window.location.href);
+        urlAtual.searchParams.delete("nocache");
+
+       setTimeout(function () {
+          window.location.href = "/Editar-Solicitacoes/?id=" + encodeURIComponent(recordID);
+        }, 400);
+
+      });
+    }
+
+    if (isPagina3()) {
+      abrirModalRetornoPagina3(function () {
+        executarAnteriorOriginal();
+      });
+      return;
+    }
+
+    executarAnteriorOriginal();
+
+  });
+
+}
+
+// =============================
+// BOTÃO AVANÇAR — ETAPA 2
+// Valida campos, erros e anexos antes de avançar
+// =============================
+
+if (btnNext) {
+
+  btnNext.addEventListener("click", function (e) {
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    /*
+     * Impede clique duplicado enquanto
+     * o processo já estiver em andamento.
+     */
+    if (
+      btnNext.dataset.processing === "true"
+    ) {
+      return;
+    }
+
+    /*
+     * Faz novamente a validação completa,
+     * mesmo que o botão tenha sido habilitado.
+     */
+    if (
+      isPagina2() &&
+      !etapa2FSAEValida()
+    ) {
+
+      atualizarEstadoBotoesNavegacao();
+
+      /*
+       * Primeiro verifica se há anexos.
+       */
+      if (!etapa2TemAnexo()) {
+        alert(
+          "Anexe pelo menos um arquivo antes de avançar."
+        );
+
+        return;
+      }
+
+      /*
+       * Depois verifica mensagens e campos inválidos:
+       * CPF, CNPJ, datas, validações personalizadas etc.
+       */
+      if (step2PossuiErroVisivel()) {
+        alert(
+          "Corrija os campos que apresentam erro antes de avançar."
+        );
+
+        return;
+      }
+
+      /*
+       * Caso não exista erro, mas ainda haja algum
+       * obrigatório visível sem preenchimento.
+       */
+      alert(
+        "Preencha todos os campos obrigatórios visíveis antes de avançar."
+      );
+
+      return;
+    }
+
+    /*
+     * Mantém a validação normal das outras etapas,
+     * embora esta página esteja atualmente na etapa 2.
+     */
+    if (
+      !isPagina2() &&
+      !todosObrigatoriosPreenchidosNoStepAtual()
+    ) {
+      alert(
+        "Preencha todos os campos obrigatórios da etapa."
+      );
+
+      atualizarEstadoBotoesNavegacao();
+
+      return;
+    }
+
+    /*
+     * Só procura o botão interno depois
+     * de confirmar que a etapa está válida.
+     */
+    const submitBtn =
+      getSubmitFormAtual();
+
+    if (!submitBtn) {
+      alert(
+        "Botão ENVIAR do formulário não encontrado."
+      );
+
+      return;
+    }
+
+    marcarBotaoComoProcessando(
+      btnNext,
+      "PROCESSANDO..."
+    );
+
+    executarFlow(
+      "3",
+      function () {
+
+        submeterComProtecaoScroll(
+          submitBtn,
+          function () {
+
+            window.location.href =
+              "/editar-solicitacoes-etapa3/?id=" +
+              encodeURIComponent(recordID);
+
+          }
+        );
+
+      }
+    );
+
+  });
+
+}
+
+function abrirModalConfirmarSalvar(){
+
+const modal=document.createElement("div");
+
+modal.innerHTML=`
+<div class="pp-modal-backdrop">
+<div class="pp-modal">
+
+<p>Ao confirmar, os dados do formulário serão salvos e a página será encerrada.</p>
+
+<div class="pp-modal-actions">
+
+<button id="btnCancelarSalvar" class="btn-cloud-outline">
+CANCELAR
+</button>
+
+<button id="btnConfirmarSalvar" class="btn-cloud">
+CONFIRMAR
+</button>
+
+</div>
+
+</div>
+</div>
+`;
+
+document.body.appendChild(modal);
+
+// cancelar
+document.getElementById("btnCancelarSalvar").onclick=function(){
+
+modal.remove();
+
+}
+
+// confirmar
+document.getElementById("btnConfirmarSalvar").onclick=function(){
+
+modal.remove();
+
+salvarSemAvancar();
+
+}
+
+}
+
+function abrirModalSalvarAvancar(){
+
+const modal=document.createElement("div");
+
+modal.innerHTML=`
+<div class="pp-modal-backdrop">
+<div class="pp-modal">
+
+<h3>Deseja salvar atualização e avançar o status da solicitação para
+<strong>Definição de componentes</strong>?</h3>
+
+<div class="pp-modal-actions">
+
+<button id="btnCancelarSalvar" class="btn-cloud-outline">
+CANCELAR
+</button>
+
+<button id="btnSalvarAvancar" class="btn-cloud">
+SALVAR E AVANÇAR ETAPA
+</button>
+
+</div>
+
+</div>
+</div>
+`;
+
+document.body.appendChild(modal);
+
+
+document.getElementById("btnCancelarSalvar").onclick=function(){
+
+window.location.href="/status-projeto/?id={{ solicitacaoId }}";
+
+}
+
+
+document.getElementById("btnSalvarAvancar").onclick=function(){
+
+executarSalvarEAvancar();
+
+}
+
+}
+
+function executarSalvarEAvancar() {
+
+  const submitBtn = getSubmitFormAtual();
+
+  if (!submitBtn) {
+    alert("Botão ENVIAR do formulário não encontrado.");
+    return;
+  }
+
+  executarFlow("1", function () {
+
+    submeterComProtecaoScroll(submitBtn, function () {
+
+      fetch("/_api/cloudflow/v1.0/trigger/46fad9d8-5a18-f111-8341-7ced8da81546", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          RecordID: "{{ solicitacaoId }}"
+        })
+      })
+      .then(() => {
+        abrirModalSucessoAvanco();
+      });
+
+    });
+
+  });
+
+}
+
+function salvarSemAvancar() {
+
+  const submitBtn = getSubmitFormAtual();
+
+  if (!submitBtn) {
+    alert("Botão ENVIAR do formulário não encontrado.");
+    return;
+  }
+
+  submeterComProtecaoScroll(submitBtn, function () {
+    window.location.href = "/Minhas-Solicitações/";
+  });
+
+}
+
+
+function abrirModalPergunta(){
+
+  const modal = document.createElement("div");
+
+  modal.innerHTML = `
+  <div class="pp-modal-backdrop">
+      <div class="pp-modal">
+
+          <h3>Dados atualizados com sucesso!</h3>
+
+          <p>
+          Deseja avançar o status da solicitação para 
+          <strong>Definição de componentes</strong>?
+          </p>
+
+          <div class="pp-modal-actions">
+
+              <button id="btnCancelarAvanco" class="btn-cloud-outline">
+              CANCELAR
+              </button>
+
+              <button id="btnConfirmarAvanco" class="btn-cloud">
+              AVANÇAR ETAPA
+              </button>
+
+          </div>
+
+      </div>
+  </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById("btnCancelarAvanco").onclick=function(){
+
+      window.location.href="/status-projeto/?id={{ solicitacaoId }}";
+
+  }
+
+  document.getElementById("btnConfirmarAvanco").onclick=function(){
+
+      avancarStatus();
+
+  }
+
+}
+
+function avancarStatus(){
+
+fetch("/_api/cloudflow/v1.0/trigger/46fad9d8-5a18-f111-8341-7ced8da81546",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body: JSON.stringify({
+RecordID:"{{ solicitacaoId }}"
+})
+
+})
+.then(()=>{
+
+abrirModalSucessoAvanco();
+
+});
+
+}
+
+function abrirModalSucessoAvanco(){
+
+const modal=document.createElement("div");
+
+modal.innerHTML=`
+<div class="pp-modal-backdrop">
+<div class="pp-modal">
+
+<h3>Status avançado com sucesso!</h3>
+
+<button id="btnOkAvanco" class="btn-cloud">
+OK
+</button>
+
+</div>
+</div>
+`;
+
+document.body.appendChild(modal);
+
+document.getElementById("btnOkAvanco").onclick=function(){
+
+window.location.href="/status-projeto/?id={{ solicitacaoId }}";
+
+}
+
+}
+function abrirModalSimples(){
+
+const modal=document.createElement("div");
+
+modal.innerHTML=`
+<div class="pp-modal-backdrop">
+<div class="pp-modal">
+
+<h3>Dados atualizados com sucesso!</h3>
+
+<button id="btnOkSimples" class="btn-cloud">
+OK
+</button>
+
+</div>
+</div>
+`;
+
+document.body.appendChild(modal);
+
+document.getElementById("btnOkSimples").onclick=function(){
+
+window.location.href="/Minhas-Solicitações/";
+
+}
+
+}
+
+// =============================
+// BOTÕES CARD SUCESSO
+// =============================
+
+const btnVoltarLista = document.getElementById("btnVoltarLista");
+const btnEditarNovamente = document.getElementById("btnEditarNovamente");
+const btnAvancarEtapa = document.getElementById("btnAvancarEtapa");
+
+
+
+if(btnAvancarEtapa){
+
+if(statusAtual !== 586450011){
+
+btnAvancarEtapa.style.setProperty("display","none","important");
+
+}
+setTimeout(()=>{
+if(statusAtual !== 586450011){
+btnAvancarEtapa?.style.setProperty("display","none","important");
+}
+},500)
+
+}
+
+if(btnVoltarLista){
+
+btnVoltarLista.onclick = function(){
+
+executarFlow("1", function(){
+
+window.location.href="/Minhas-Solicitações/";
+
+});
+
+}
+
+}
+
+if(btnEditarNovamente){
+
+btnEditarNovamente.onclick = function(){
+
+executarFlow("1", function(){
+
+window.location.reload();
+
+});
+
+}
+
+}
+
+if(btnAvancarEtapa){
+
+btnAvancarEtapa.onclick = function(){
+
+const modal=document.createElement("div");
+
+modal.innerHTML=`
+<div class="pp-modal-backdrop">
+<div class="pp-modal">
+
+<h3>Deseja avançar a etapa para
+AGUARDANDO DEFINIÇÃO DE COMPONENTES?</h3>
+
+<div class="pp-modal-actions">
+
+<button id="btnCancelarAvanco" class="btn-cloud-outline">
+CANCELAR
+</button>
+
+<button id="btnConfirmarAvanco" class="btn-cloud">
+CONFIRMAR
+</button>
+
+</div>
+
+</div>
+</div>
+`;
+
+document.body.appendChild(modal);
+
+document.getElementById("btnCancelarAvanco").onclick=function(){
+
+modal.remove();
+
+}
+
+document.getElementById("btnConfirmarAvanco").onclick=function(){
+
+executarFlow("1", function(){
+
+fetch("/_api/cloudflow/v1.0/trigger/46fad9d8-5a18-f111-8341-7ced8da81546",{
+method:"POST",
+headers:{ "Content-Type":"application/json"},
+body:JSON.stringify({RecordID:recordID})
+})
+.then(()=>{
+
+abrirModalSucessoAvanco();
+
+});
+
+});
+
+}
+
+}
+
+}
+controlarFormularios();
+controlarValidadores();
+
+setTimeout(()=>{
+  controlarFormularios();
+  controlarValidadores();
+},500);
+
+setTimeout(()=>{
+  controlarFormularios();
+  controlarValidadores();
+},1000);
+
+});
+
+// =====================================
+// ATIVAR SOMENTE FORM VISÍVEL
+// =====================================
+
+function controlarFormularios() {
+
+  const steps = document.querySelectorAll(".fsa-step");
+
+  steps.forEach(step => {
+
+    const visivel = step.offsetParent !== null;
+
+    const inputs = step.querySelectorAll("input, select, textarea");
+
+    inputs.forEach(function (input) {
+
+      // O campo de anexos do Form FSA E deve permanecer desabilitado
+      if (input.dataset.fsaAnexoOculto === "true") {
+        input.setAttribute("disabled", "disabled");
+        return;
+      }
+
+      if (visivel) {
+        input.removeAttribute("disabled");
+      } else {
+        input.setAttribute("disabled", "disabled");
+      }
+
+    });
+
+  });
+
+}
+
+// =====================================
+// CONTROLAR VALIDADORES ASP.NET
+// =====================================
+
+function controlarValidadores(){
+
+  if(typeof(Page_Validators) === "undefined") return;
+
+  Page_Validators.forEach(function(validator){
+
+    const step = validator.closest(".fsa-step");
+
+    if(!step) return;
+
+    const visivel = step.offsetParent !== null;
+
+    if(visivel){
+
+      ValidatorEnable(validator, true);
+
+    }else{
+
+      ValidatorEnable(validator, false);
+
+    }
+
+  });
+
+}
+
+(function () {
+  const RECORD_ID = "{{ solicitacaoId }}";
+  const PAGINA_ATUAL = "{{ paginaInicial }}";
+  const FLOW_PAGINA = "/_api/cloudflow/v1.0/trigger/c40ce1c6-d918-f111-8342-002248de77b7";
+  const FLOW_CANCELAR = "/_api/cloudflow/v1.0/trigger/2361651b-5ff6-f011-8406-002248de77b7";
+
+  function normalizar(texto) {
+    return (texto || "")
+      .toString()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toUpperCase();
+  }
+
+  function texto(selector) {
+    var el = document.querySelector(selector);
+    if (!el) return "";
+
+    if (el.tagName === "SELECT") {
+      var opt = el.options[el.selectedIndex];
+      return opt ? (opt.text || "").trim() : "";
+    }
+
+    return (el.value || "").trim();
+  }
+
+  function numero(selector) {
+    var el = document.querySelector(selector);
+    if (!el) return 0;
+
+    var valor = (el.value || "").trim();
+    if (!valor) return 0;
+
+    valor = valor.replace(/[^\d,.-]/g, "");
+    if (valor.indexOf(",") > -1) {
+      valor = valor.replace(/\./g, "").replace(",", ".");
+    }
+
+    var n = parseFloat(valor);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function lookupPreenchido(base) {
+    var hiddenEl = document.querySelector(base);
+    var nameEl = document.querySelector(base + "_name");
+
+    var hiddenValue = hiddenEl ? (hiddenEl.value || "").trim() : "";
+    var nameValue = nameEl ? (nameEl.value || "").trim() : "";
+
+    return hiddenValue !== "" || nameValue !== "";
+  }
+
+  function radioMarcado(nomeBase) {
+    return document.querySelector("#" + nomeBase + " input[type='radio']:checked") ||
+           document.querySelector("input[name='" + nomeBase + "']:checked");
+  }
+
+  function radioBoolean(nomeBase) {
+    var radio = radioMarcado(nomeBase);
+    if (!radio) return false;
+
+    var valor = normalizar(radio.value);
+    return valor === "TRUE" || valor === "1" || valor === "SIM" || valor === "YES";
+  }
+
+  function submitEtapaAtual() {
+    var step1 = document.querySelector("#step1:not([style*='display:none'])");
+    if (!step1) return null;
+
+    return step1.querySelector("#UpdateButton")
+      || step1.querySelector("#InsertButton")
+      || step1.querySelector('input[id$="UpdateButton"]')
+      || step1.querySelector('input[id$="InsertButton"]')
+      || step1.querySelector('button[type="submit"]')
+      || step1.querySelector('input[type="submit"]');
+  }
+
+function abrirModalPequenoCliente() {
+  var modalExistente = document.getElementById("modal-pequeno-cliente-overlay");
+  if (modalExistente) {
+    modalExistente.remove();
+  }
+
+  var overlay = document.createElement("div");
+  overlay.id = "modal-pequeno-cliente-overlay";
+
+  overlay.style.position = "fixed";
+  overlay.style.inset = "0";
+  overlay.style.width = "100vw";
+  overlay.style.height = "100vh";
+  overlay.style.background = "rgba(15, 23, 42, 0.55)";
+  overlay.style.display = "flex";
+  overlay.style.alignItems = "center";
+  overlay.style.justifyContent = "center";
+  overlay.style.zIndex = "2147483647";
+  overlay.style.padding = "24px";
+  overlay.style.boxSizing = "border-box";
+
+  overlay.innerHTML = `
+    <div
+      style="
+        width: 100%;
+        max-width: 720px;
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 28px 28px 24px;
+        box-shadow: 0 24px 80px rgba(0,0,0,0.28);
+        border: 1px solid rgba(0,39,189,0.12);
+        font-family: inherit;
+      "
+    >
+      <h3 style="
+        margin: 0 0 16px 0;
+        color: #0027bd;
+        font-size: 32px;
+        line-height: 1.15;
+      ">
+        AVISO IMPORTANTE!
+      </h3>
+
+      <p style="
+        margin: 0 0 16px 0;
+        color: #475569;
+        font-size: 18px;
+        line-height: 1.7;
+      ">
+        Conforme a alteração das informações que você registrou anteriormente,
+        identificamos que sua necessidade é referente a uma
+        <strong>Unidade de Serviço Residencial</strong>.
+      </p>
+
+      <p style="
+        margin: 0 0 18px 0;
+        color: #475569;
+        font-size: 18px;
+        line-height: 1.7;
+      ">
+        Caso prossiga, essa solicitação será cancelada, pois este portal é exclusivo
+        para solicitações de <strong>Viabilidade Técnica de Empreendimentos</strong>.
+      </p>
+
+      <p style="
+        margin: 0 0 22px 0;
+        color: #334155;
+        font-size: 18px;
+        font-weight: 700;
+      ">
+        Deseja prosseguir?
+      </p>
+
+      <div style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+      ">
+        <button
+          id="btnNaoProsseguirPequenoCliente"
+          type="button"
+          class="btn-cloud-outline"
+          style="min-width: 120px;"
+        >
+          NÃO
+        </button>
+
+        <button
+          id="btnSimProsseguirPequenoCliente"
+          type="button"
+          class="btn-cloud"
+          style="min-width: 120px;"
+        >
+          SIM
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
+
+  function fecharModal() {
+    document.body.style.overflow = "";
+    var modal = document.getElementById("modal-pequeno-cliente-overlay");
+    if (modal) modal.remove();
+  }
+
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) {
+      fecharModal();
+    }
+  });
+
+  document.getElementById("btnNaoProsseguirPequenoCliente").onclick = function () {
+    fecharModal();
+  };
+
+  document.getElementById("btnSimProsseguirPequenoCliente").onclick = function () {
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "PROCESSANDO...";
+
+    if (!window.shell || typeof shell.ajaxSafePost !== "function") {
+      alert("shell.ajaxSafePost não está disponível.");
+      btn.disabled = false;
+      btn.textContent = "SIM";
+      return;
+    }
+
+    shell.ajaxSafePost({
+      type: "POST",
+      url: FLOW_CANCELAR,
+      contentType: "application/json",
+      data: JSON.stringify({
+        eventData: JSON.stringify({
+          RecordID: RECORD_ID
+        })
+      }),
+      processData: false
+    })
+    .done(function () {
+      fecharModal();
+      window.location.href = "/unidade-de-servico/";
+    })
+    .fail(function (xhr) {
+      console.error("Erro ao executar flow de cancelamento:", xhr);
+      alert("Erro ao executar o fluxo de cancelamento.");
+      btn.disabled = false;
+      btn.textContent = "SIM";
+    });
+  };
+}
+
+  function etapa1Preenchida() {
+    return !!(
+      lookupPreenchido("#cloud_fk_finalidades_solicitacao") &&
+      texto("#cloud_tipo_cadastro") !== "" &&
+      texto("#cloud_consumo_mensal") !== "" &&
+      texto("#cloud_numero_economias") !== "" &&
+      texto("#cloud_area_construida_total") !== "" &&
+      radioMarcado("cloud_is_conglomerado_empresarial")
+    );
+  }
+
+  function avaliarGrandeCliente() {
+    var finalidade = normalizar(
+      texto("#cloud_fk_finalidades_solicitacao_name") ||
+      texto("#cloud_fk_finalidades_solicitacao")
+    );
+
+    var tipoCadastro = normalizar(texto("#cloud_tipo_cadastro"));
+    var consumoMensal = numero("#cloud_consumo_mensal");
+    var numeroEconomias = parseInt(numero("#cloud_numero_economias"), 10) || 0;
+    var areaConstruidaTotal = numero("#cloud_area_construida_total");
+    var isConglomeradoEmpresarial = radioBoolean("cloud_is_conglomerado_empresarial");
+
+    var regraFinalidadeGrande =
+      finalidade.indexOf("CONDOMINIO") > -1 ||
+      finalidade.indexOf("LOTEAMENTO RESIDENCIAL") > -1 ||
+      finalidade.indexOf("LOTEAMENTO INDUSTRIAL") > -1 ||
+      finalidade.indexOf("INDUSTRIAL") > -1 ||
+      finalidade.indexOf("INSTITUCIONAL") > -1;
+
+    var regraCnpjConsumo = tipoCadastro === "CNPJ" && consumoMensal >= 100;
+    var regraConsumo = consumoMensal > 100;
+    var regraNumeroEconomias = numeroEconomias >= 10;
+    var regraNumeroEconomiasEConsumo = numeroEconomias >= 1 && consumoMensal >= 100;
+    var regraAreaConstruida = areaConstruidaTotal > 750;
+    var regraComercialConglomerado =
+      finalidade.indexOf("COMERCIAL") > -1 && isConglomeradoEmpresarial === true;
+
+    return (
+      regraFinalidadeGrande ||
+      regraCnpjConsumo ||
+      regraConsumo ||
+      regraNumeroEconomias ||
+      regraNumeroEconomiasEConsumo ||
+      regraAreaConstruida ||
+      regraComercialConglomerado
+    );
+  }
+
+  function inicializarCorrecao() {
+    if (PAGINA_ATUAL !== "1") return;
+
+    var btnOriginal = document.getElementById("btnNext");
+    if (!btnOriginal) return;
+
+    var btnNovo = btnOriginal.cloneNode(true);
+    btnOriginal.parentNode.replaceChild(btnNovo, btnOriginal);
+
+    btnNovo.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      var submitBtn = submitEtapaAtual();
+      if (!submitBtn) {
+        alert("Não encontrei o botão interno de envio da etapa 1.");
+        return;
+      }
+
+      if (!etapa1Preenchida()) {
+        alert("Preencha todos os campos obrigatórios da etapa 1.");
+        return;
+      }
+
+      var isGrandeCliente = avaliarGrandeCliente();
+
+      if (!isGrandeCliente) {
+        abrirModalPequenoCliente();
+        return;
+      }
+
+      btnNovo.disabled = true;
+      btnNovo.textContent = "PROCESSANDO...";
+
+      if (!window.shell || typeof shell.ajaxSafePost !== "function") {
+        alert("shell.ajaxSafePost não está disponível.");
+        btnNovo.disabled = false;
+        btnNovo.textContent = "AVANÇAR";
+        return;
+      }
+
+      shell.ajaxSafePost({
+        type: "POST",
+        url: FLOW_PAGINA,
+        contentType: "application/json",
+        data: JSON.stringify({
+          eventData: JSON.stringify({
+            RecordID: RECORD_ID,
+            Pagina: "2"
+          })
+        }),
+        processData: false
+      })
+      .done(function () {
+        submitBtn.click();
+        setTimeout(function () {
+          window.location.reload();
+        }, 1200);
+      })
+      .fail(function (xhr) {
+        console.error("Erro ao executar flow página 2:", xhr);
+        alert("Erro ao executar o fluxo de avanço.");
+        btnNovo.disabled = false;
+        btnNovo.textContent = "AVANÇAR";
+      });
+    });
+  }
+
+  setTimeout(inicializarCorrecao, 800);
+  setTimeout(inicializarCorrecao, 1800);
+  setTimeout(inicializarCorrecao, 3000);
+})();
+
+// ======================================================
+// PÁGINA FILHA DE ANEXOS EMBUTIDA
+// Atualiza a lista pai e confirma para a filha
+// ======================================================
+(function () {
+  "use strict";
+
+  const SOLICITACAO_ID =
+    "{{ solicitacaoId }}";
+
+  const IFRAME_ID =
+    "iframeAnexosFSA";
+
+  const MSG_ALTURA =
+    "ANEXO_DIRETRIZES_ALTURA";
+
+const MSG_PROCESSANDO =
+  "ANEXO_DIRETRIZES_PROCESSANDO";
+
+const MSG_UPLOAD_CONCLUIDO =
+  "ANEXO_DIRETRIZES_CARREGANDO";
+
+const MSG_PAI_ATUALIZADO =
+  "ANEXO_DIRETRIZES_PAI_ATUALIZADO";
+
+
+  function esperar(tempo) {
+    return new Promise(function (resolve) {
+      window.setTimeout(resolve, tempo);
+    });
+  }
+
+
+  function obterIframeAnexos() {
+    return document.getElementById(
+      IFRAME_ID
+    );
+  }
+
+
+  function obterQuantidadeAtual() {
+    const lista =
+      document.getElementById(
+        "listaAnexosFSA"
+      );
+
+    if (!lista) {
+      return 0;
+    }
+
+    return lista.querySelectorAll(
+      ".fsa-anexo-card:not(.is-deleting)"
+    ).length;
+  }
+
+
+  async function buscarListaAtualizada() {
+    const urlConsulta =
+      new URL(window.location.href);
+
+    urlConsulta.searchParams.set(
+      "id",
+      SOLICITACAO_ID
+    );
+
+    urlConsulta.searchParams.set(
+      "_anexos",
+      String(Date.now())
+    );
+
+    const resposta =
+      await fetch(
+        urlConsulta.toString(),
+        {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            Accept: "text/html"
+          }
+        }
+      );
+
+    if (!resposta.ok) {
+      throw new Error(
+        "Erro HTTP " +
+        resposta.status
+      );
+    }
+
+    const htmlPagina =
+      await resposta.text();
+
+    const documentoNovo =
+      new DOMParser().parseFromString(
+        htmlPagina,
+        "text/html"
+      );
+
+    const listaNova =
+      documentoNovo.getElementById(
+        "listaAnexosFSA"
+      );
+
+    if (!listaNova) {
+      throw new Error(
+        "A lista atualizada não foi encontrada."
+      );
+    }
+
+    return listaNova;
+  }
+
+
+  function aplicarListaAtualizada(
+    listaNova
+  ) {
+    const listaAtual =
+      document.getElementById(
+        "listaAnexosFSA"
+      );
+
+    if (
+      !listaAtual ||
+      !listaNova
+    ) {
+      return;
+    }
+
+    listaAtual.innerHTML =
+      listaNova.innerHTML;
+
+    listaAtual.classList.remove(
+      "is-loading"
+    );
+
+    listaAtual.setAttribute(
+      "aria-busy",
+      "false"
+    );
+
+    /*
+     * Atualiza a regra do botão AVANÇAR.
+     */
+    listaAtual.dispatchEvent(
+      new Event(
+        "change",
+        {
+          bubbles: true
+        }
+      )
+    );
+  }
+
+
+  async function atualizarListaAteConcluir(
+    quantidadeAnterior,
+    quantidadeEnviada
+  ) {
+    const quantidadeNova =
+      Math.max(
+        1,
+        Number(
+          quantidadeEnviada || 0
+        )
+      );
+
+    const quantidadeEsperada =
+      Math.min(
+        10,
+        quantidadeAnterior +
+        quantidadeNova
+      );
+
+    let ultimaListaEncontrada =
+      null;
+
+    /*
+     * Aguarda o Dataverse/FetchXML refletir
+     * todos os anexos enviados.
+     */
+    for (
+      let tentativa = 1;
+      tentativa <= 10;
+      tentativa++
+    ) {
+      ultimaListaEncontrada =
+        await buscarListaAtualizada();
+
+      const quantidadeEncontrada =
+        ultimaListaEncontrada
+          .querySelectorAll(
+            ".fsa-anexo-card"
+          )
+          .length;
+
+      console.log(
+        "Atualização de anexos:",
+        {
+          tentativa:
+            tentativa,
+
+          quantidadeEncontrada:
+            quantidadeEncontrada,
+
+          quantidadeEsperada:
+            quantidadeEsperada
+        }
+      );
+
+      if (
+        quantidadeEncontrada >=
+        quantidadeEsperada
+      ) {
+        aplicarListaAtualizada(
+          ultimaListaEncontrada
+        );
+
+        return true;
+      }
+
+      await esperar(700);
+    }
+
+    /*
+     * Mesmo que a quantidade esperada ainda não tenha
+     * aparecido, aplica o último resultado disponível.
+     */
+    if (ultimaListaEncontrada) {
+      aplicarListaAtualizada(
+        ultimaListaEncontrada
+      );
+    }
+
+    return false;
+  }
+
+
+  function confirmarAtualizacaoParaFilha(
+    quantidadeAtual
+  ) {
+    const iframe =
+      obterIframeAnexos();
+
+    if (
+      !iframe ||
+      !iframe.contentWindow
+    ) {
+      return;
+    }
+
+    iframe.contentWindow.postMessage(
+      {
+        type:
+          MSG_PAI_ATUALIZADO,
+
+        tipo:
+          MSG_PAI_ATUALIZADO,
+
+        origem:
+          "FORM_FSA_PAI",
+
+        quantidadeAtual:
+          quantidadeAtual,
+
+        solicitacaoId:
+          SOLICITACAO_ID
+      },
+      window.location.origin
+    );
+  }
+// ======================================================
+// BLOQUEAR INTERAÇÕES DA PÁGINA PAI DURANTE O UPLOAD
+// ======================================================
+
+let timerSegurancaBloqueioUpload =
+  null;
+
+
+function salvarEstadoAnterior(
+  elemento
+) {
+  if (
+    !elemento ||
+    elemento.dataset
+      .estadoUploadSalvo ===
+      "true"
+  ) {
+    return;
+  }
+
+  elemento.dataset
+    .estadoUploadSalvo =
+    "true";
+
+  elemento.dataset
+    .disabledAntesUpload =
+    String(
+      elemento.disabled === true
+    );
+
+  elemento.dataset
+    .ariaDisabledAntesUpload =
+    elemento.hasAttribute(
+      "aria-disabled"
+    )
+      ? elemento.getAttribute(
+          "aria-disabled"
+        )
+      : "__ausente__";
+
+  elemento.dataset
+    .tabindexAntesUpload =
+    elemento.hasAttribute(
+      "tabindex"
+    )
+      ? elemento.getAttribute(
+          "tabindex"
+        )
+      : "__ausente__";
+}
+
+
+function restaurarEstadoAnterior(
+  elemento
+) {
+  if (
+    !elemento ||
+    elemento.dataset
+      .estadoUploadSalvo !==
+      "true"
+  ) {
+    return;
+  }
+
+  if (
+    "disabled" in elemento
+  ) {
+    elemento.disabled =
+      elemento.dataset
+        .disabledAntesUpload ===
+      "true";
+  }
+
+  const ariaAnterior =
+    elemento.dataset
+      .ariaDisabledAntesUpload;
+
+  if (
+    ariaAnterior ===
+    "__ausente__"
+  ) {
+    elemento.removeAttribute(
+      "aria-disabled"
+    );
+  } else {
+    elemento.setAttribute(
+      "aria-disabled",
+      ariaAnterior
+    );
+  }
+
+  const tabindexAnterior =
+    elemento.dataset
+      .tabindexAntesUpload;
+
+  if (
+    tabindexAnterior ===
+    "__ausente__"
+  ) {
+    elemento.removeAttribute(
+      "tabindex"
+    );
+  } else {
+    elemento.setAttribute(
+      "tabindex",
+      tabindexAnterior
+    );
+  }
+
+  delete elemento.dataset
+    .estadoUploadSalvo;
+
+  delete elemento.dataset
+    .disabledAntesUpload;
+
+  delete elemento.dataset
+    .ariaDisabledAntesUpload;
+
+  delete elemento.dataset
+    .tabindexAntesUpload;
+}
+
+
+function definirBloqueioUploadPaginaPai(
+  bloquear
+) {
+  const raiz =
+    document.documentElement;
+
+  const botoes =
+    Array.from(
+      document.querySelectorAll(
+        [
+          "#btnPrev",
+          "#btnNext",
+          "#btnSalvar",
+          "#btnLimparAnexosFSA",
+          "#listaAnexosFSA .fsa-anexo-delete"
+        ].join(",")
+      )
+    );
+
+  const links =
+    Array.from(
+      document.querySelectorAll(
+        "#listaAnexosFSA .fsa-anexo-nome"
+      )
+    );
+
+
+  if (bloquear === true) {
+    raiz.dataset
+      .fsaUploadProcessando =
+      "true";
+
+    raiz.classList.add(
+      "fsa-upload-em-processamento"
+    );
+
+
+    botoes.forEach(
+      function (botao) {
+        salvarEstadoAnterior(
+          botao
+        );
+
+        botao.disabled =
+          true;
+
+        botao.setAttribute(
+          "aria-disabled",
+          "true"
+        );
+      }
+    );
+
+
+    links.forEach(
+      function (link) {
+        salvarEstadoAnterior(
+          link
+        );
+
+        link.setAttribute(
+          "aria-disabled",
+          "true"
+        );
+
+        link.setAttribute(
+          "tabindex",
+          "-1"
+        );
+      }
+    );
+
+
+    /*
+     * Segurança: caso a filha seja fechada ou ocorra
+     * algum erro inesperado, libera após 2 minutos.
+     */
+    window.clearTimeout(
+      timerSegurancaBloqueioUpload
+    );
+
+    timerSegurancaBloqueioUpload =
+      window.setTimeout(
+        function () {
+          definirBloqueioUploadPaginaPai(
+            false
+          );
+        },
+        120000
+      );
+
+    return;
+  }
+
+
+  delete raiz.dataset
+    .fsaUploadProcessando;
+
+  raiz.classList.remove(
+    "fsa-upload-em-processamento"
+  );
+
+
+  window.clearTimeout(
+    timerSegurancaBloqueioUpload
+  );
+
+
+  botoes.forEach(
+    restaurarEstadoAnterior
+  );
+
+  links.forEach(
+    restaurarEstadoAnterior
+  );
+
+
+  /*
+   * Reexecuta as validações do botão AVANÇAR
+   * com a nova lista de anexos.
+   */
+  const lista =
+    document.getElementById(
+      "listaAnexosFSA"
+    );
+
+  if (lista) {
+    lista.dispatchEvent(
+      new Event(
+        "change",
+        {
+          bubbles: true
+        }
+      )
+    );
+  }
+}
+function bloquearInteracaoDuranteUpload(
+  event
+) {
+  if (
+    document.documentElement
+      .dataset
+      .fsaUploadProcessando !==
+    "true"
+  ) {
+    return;
+  }
+
+  const alvo =
+    event.target.closest(
+      [
+        "#btnPrev",
+        "#btnNext",
+        "#btnSalvar",
+        "#btnLimparAnexosFSA",
+        "#listaAnexosFSA .fsa-anexo-delete",
+        "#listaAnexosFSA .fsa-anexo-nome"
+      ].join(",")
+    );
+
+  if (!alvo) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+}
+
+
+document.addEventListener(
+  "click",
+  bloquearInteracaoDuranteUpload,
+  true
+);
+
+
+document.addEventListener(
+  "keydown",
+  function (event) {
+    if (
+      event.key !== "Enter" &&
+      event.key !== " "
+    ) {
+      return;
+    }
+
+    bloquearInteracaoDuranteUpload(
+      event
+    );
+  },
+  true
+);
+  window.addEventListener(
+    "message",
+    async function (event) {
+
+      if (
+        event.origin !==
+        window.location.origin
+      ) {
+        return;
+      }
+
+      const iframe =
+        obterIframeAnexos();
+
+      if (
+        !iframe ||
+        !iframe.contentWindow ||
+        event.source !==
+          iframe.contentWindow
+      ) {
+        return;
+      }
+
+      const dados =
+        event.data || {};
+
+      const tipoMensagem =
+        typeof dados === "string"
+          ? dados
+          : dados.type ||
+            dados.tipo ||
+            "";
+
+            /*
+ * A filha começou ou encerrou o processamento.
+ */
+if (
+  tipoMensagem ===
+  MSG_PROCESSANDO
+) {
+  definirBloqueioUploadPaginaPai(
+    dados.processando === true
+  );
+
+  return;
+}
+
+
+      /*
+       * Ajusta automaticamente a altura do iframe
+       * conforme o conteúdo da página filha.
+       */
+      if (
+        tipoMensagem ===
+        MSG_ALTURA
+      ) {
+        const alturaRecebida =
+          Number(
+            dados.altura || 0
+          );
+
+        if (
+          alturaRecebida > 0
+        ) {
+          const alturaAplicada =
+            Math.max(
+              150,
+              Math.min(
+                Math.ceil(
+                  alturaRecebida
+                ),
+                1800
+              )
+            );
+
+          iframe.style.height =
+            alturaAplicada +
+            "px";
+        }
+
+        return;
+      }
+
+
+      /*
+       * Somente processa a mensagem enviada
+       * após todos os anexos terem sucesso.
+       */
+      if (
+        tipoMensagem !==
+        MSG_UPLOAD_CONCLUIDO
+      ) {
+        return;
+      }
+
+      if (
+        dados.envioConcluido !== true
+      ) {
+        return;
+      }
+
+      /*
+       * Evita processar duas vezes a mesma conclusão.
+       */
+      if (
+        iframe.dataset
+          .atualizandoLista ===
+        "true"
+      ) {
+        return;
+      }
+
+      iframe.dataset
+        .atualizandoLista =
+        "true";
+
+      const quantidadeAnterior =
+        obterQuantidadeAtual();
+
+      const quantidadeEnviada =
+        Number(
+          dados.quantidadeEnviada || 0
+        );
+
+      console.log(
+        "Todos os anexos concluídos. Atualizando página pai.",
+        {
+          quantidadeAnterior:
+            quantidadeAnterior,
+
+          quantidadeEnviada:
+            quantidadeEnviada
+        }
+      );
+
+      try {
+        await atualizarListaAteConcluir(
+          quantidadeAnterior,
+          quantidadeEnviada
+        );
+
+        /*
+         * Só após atualizar a lista da página pai
+         * envia a confirmação para a página filha.
+         */
+        confirmarAtualizacaoParaFilha(
+          obterQuantidadeAtual()
+        );
+
+      } catch (erro) {
+        console.error(
+          "Não foi possível atualizar a lista de anexos:",
+          erro
+        );
+
+        const lista =
+          document.getElementById(
+            "listaAnexosFSA"
+          );
+
+        if (lista) {
+          const aviso =
+            document.createElement(
+              "div"
+            );
+
+          aviso.className =
+            "fsa-anexos-erro";
+
+          aviso.textContent =
+            "Os arquivos foram enviados, mas não foi possível atualizar a lista automaticamente.";
+
+          lista.prepend(
+            aviso
+          );
+        }
+
+      } finally {
+  /*
+   * A lista já foi atualizada ou a tentativa
+   * de atualização foi finalizada.
+   */
+  definirBloqueioUploadPaginaPai(
+    false
+  );
+
+  iframe.dataset
+    .atualizandoLista =
+    "false";
+}
+
+    }
+  );
+
+})();
+
+
+// ======================================================
+// EXCLUIR ANEXO SEM REFRESH E SEM PISCAR A LISTA
+// ======================================================
+(function () {
+  "use strict";
+
+  if (window.__fsaExclusaoSilenciosaAtiva) {
+    return;
+  }
+
+  window.__fsaExclusaoSilenciosaAtiva = true;
+
+  const FLOW_EXCLUIR_ANEXO =
+    "/_api/cloudflow/v1.0/trigger/274f69ba-5440-f111-bec7-7ced8da81546";
+
+  const DOCUMENT_ID =
+    "{{ solicitacaoId }}";
+
+  function esperar(tempo) {
+    return new Promise(function (resolve) {
+      window.setTimeout(resolve, tempo);
+    });
+  }
+
+  function normalizarGuid(valor) {
+    return String(valor || "")
+      .replace(/[{}]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  /*
+   * Busca o HTML atualizado da própria página.
+   * Não altera a lista visível durante a consulta.
+   */
+  async function buscarListaAtualizada() {
+    const urlConsulta =
+      new URL(window.location.href);
+
+    urlConsulta.searchParams.set(
+      "id",
+      DOCUMENT_ID
+    );
+
+    urlConsulta.searchParams.set(
+      "_atualizarAnexos",
+      String(Date.now())
+    );
+
+    const resposta =
+      await fetch(
+        urlConsulta.toString(),
+        {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            Accept: "text/html"
+          }
+        }
+      );
+
+    if (!resposta.ok) {
+      throw new Error(
+        "Erro HTTP " + resposta.status
+      );
+    }
+
+    const html =
+      await resposta.text();
+
+    const documento =
+      new DOMParser().parseFromString(
+        html,
+        "text/html"
+      );
+
+    const listaNova =
+      documento.getElementById(
+        "listaAnexosFSA"
+      );
+
+    if (!listaNova) {
+      throw new Error(
+        "A lista atualizada não foi encontrada."
+      );
+    }
+
+    return listaNova;
+  }
+
+  /*
+   * Consulta em silêncio até o FetchXML não retornar
+   * mais o anexo excluído.
+   *
+   * A lista que está na tela não é modificada
+   * durante essas tentativas.
+   */
+  async function aguardarAnexoSumirDoFetch(
+    anexoId
+  ) {
+    const idNormalizado =
+      normalizarGuid(anexoId);
+
+    let ultimaLista = null;
+
+    for (
+      let tentativa = 1;
+      tentativa <= 8;
+      tentativa++
+    ) {
+      ultimaLista =
+        await buscarListaAtualizada();
+
+      const aindaExiste =
+        Array.from(
+          ultimaLista.querySelectorAll(
+            ".fsa-anexo-card"
+          )
+        ).some(function (card) {
+          return (
+            normalizarGuid(
+              card.getAttribute(
+                "data-anexo-id"
+              )
+            ) === idNormalizado
+          );
+        });
+
+      if (!aindaExiste) {
+        return ultimaLista;
+      }
+
+      await esperar(700);
+    }
+
+    return null;
+  }
+
+  function atualizarValidacaoDaLista(
+    lista
+  ) {
+    if (!lista) return;
+
+    lista.dispatchEvent(
+      new Event(
+        "change",
+        {
+          bubbles: true
+        }
+      )
+    );
+  }
+
+  function mostrarListaVaziaSeNecessario(
+    lista
+  ) {
+    if (!lista) return;
+
+    if (
+      lista.querySelector(
+        ".fsa-anexo-card"
+      )
+    ) {
+      return;
+    }
+
+    lista.innerHTML = `
+      
+    `;
+  }
+
+  // ======================================================
+// ATUALIZAR CAPACIDADE DA PÁGINA FILHA
+// ======================================================
+
+let timerRefreshPaginaFilha = null;
+
+function recarregarPaginaFilhaAnexos(
+  atraso
+) {
+  const iframe =
+    document.getElementById(
+      "iframeAnexosFSA"
+    );
+
+  if (!iframe) {
+    console.warn(
+      "Iframe da página filha não encontrado."
+    );
+
+    return;
+  }
+
+  window.clearTimeout(
+    timerRefreshPaginaFilha
+  );
+
+  timerRefreshPaginaFilha =
+    window.setTimeout(
+      function () {
+        const srcAtual =
+          iframe.getAttribute("src") ||
+          iframe.src ||
+          "";
+
+        if (!srcAtual) {
+          return;
+        }
+
+        /*
+         * Adiciona timestamp para impedir que
+         * o navegador use a página em cache.
+         */
+        const urlFilha =
+          new URL(
+            srcAtual,
+            window.location.origin
+          );
+
+        urlFilha.searchParams.set(
+          "_capacidade",
+          String(Date.now())
+        );
+
+        console.log(
+          "Atualizando capacidade da página filha:",
+          urlFilha.toString()
+        );
+
+        iframe.src =
+          urlFilha.toString();
+      },
+      Number(atraso || 0)
+    );
+}
+
+  document.addEventListener(
+    "click",
+    function (event) {
+      const btn =
+        event.target.closest(
+          "#listaAnexosFSA .fsa-anexo-delete"
+        );
+
+      if (!btn) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (btn.disabled) {
+        return;
+      }
+
+      const card =
+        btn.closest(
+          ".fsa-anexo-card"
+        );
+
+      const lista =
+        document.getElementById(
+          "listaAnexosFSA"
+        );
+
+      const anexoId =
+        btn.getAttribute(
+          "data-anexo-id"
+        );
+
+      if (!anexoId) {
+        alert(
+          "ID do anexo não encontrado."
+        );
+
+        return;
+      }
+
+      if (
+        !window.shell ||
+        typeof shell.ajaxSafePost !==
+          "function"
+      ) {
+        alert(
+          "Contexto de segurança do portal não disponível."
+        );
+
+        return;
+      }
+
+      /*
+       * Guarda o conteúdo original para restaurar
+       * somente se o Flow apresentar erro.
+       */
+      const conteudoOriginalBotao =
+        btn.innerHTML;
+
+      btn.disabled = true;
+
+      btn.innerHTML = `
+        <span
+          class="fsa-delete-spinner"
+          aria-hidden="true">
+        </span>
+      `;
+
+      btn.setAttribute(
+        "aria-label",
+        "Excluindo arquivo"
+      );
+
+      btn.setAttribute(
+        "title",
+        "Excluindo arquivo"
+      );
+
+      if (card) {
+        card.classList.add(
+          "is-deleting"
+        );
+      }
+
+      if (
+  typeof atualizarEstadoBotoesNavegacao ===
+  "function"
+) {
+  atualizarEstadoBotoesNavegacao();
+}
+
+      const payload = {
+        eventData: JSON.stringify({
+          DocumentId:
+            DOCUMENT_ID,
+
+          AnexoId:
+            anexoId,
+
+          QtdAnexado:
+            "0"
+        })
+      };
+
+      shell.ajaxSafePost({
+        type: "POST",
+
+        url:
+          FLOW_EXCLUIR_ANEXO,
+
+        contentType:
+          "application/json",
+
+        data:
+          JSON.stringify(payload),
+
+        processData:
+          false
+      })
+      .done(async function () {
+        try {
+          /*
+           * O Flow retornou sucesso.
+           * Agora aguardamos silenciosamente o FetchXML
+           * refletir a exclusão.
+           *
+           * Durante isso, somente o card clicado
+           * continua mostrando EXCLUINDO...
+           */
+          const listaAtualizada =
+            await aguardarAnexoSumirDoFetch(
+              anexoId
+            );
+
+          if (listaAtualizada && lista) {
+            lista.innerHTML =
+              listaAtualizada.innerHTML;
+
+            atualizarValidacaoDaLista(
+              lista
+            );
+
+            /*
+            * O FetchXML já confirmou que o anexo
+            * foi excluído. Agora atualiza a filha.
+            */
+            recarregarPaginaFilhaAnexos(
+              150
+            );
+
+            return;
+          }
+
+          /*
+           * O Flow concluiu, mas o FetchXML ainda não
+           * refletiu dentro do tempo esperado.
+           *
+           * Remove apenas o card excluído da tela.
+           * Não dá refresh e não altera os outros cards.
+           */
+          if (card) {
+            card.remove();
+          }
+
+          mostrarListaVaziaSeNecessario(
+              lista
+            );
+
+            atualizarValidacaoDaLista(
+              lista
+            );
+
+            /*
+            * Neste caminho o FetchXML ainda pode estar
+            * refletindo a exclusão. Aguarda antes do refresh.
+            */
+            recarregarPaginaFilhaAnexos(
+              2500
+            );
+
+          /*
+           * Faz uma sincronização posterior silenciosa.
+           * Nenhuma mensagem é apresentada na página.
+           */
+          window.setTimeout(
+            async function () {
+              try {
+                const listaPosterior =
+                  await buscarListaAtualizada();
+
+                if (lista) {
+                  lista.innerHTML =
+                    listaPosterior.innerHTML;
+
+                  atualizarValidacaoDaLista(
+                    lista
+                  );
+
+                  /*
+                  * A sincronização posterior confirmou
+                  * novamente a quantidade atual.
+                  */
+                  recarregarPaginaFilhaAnexos(
+                    150
+                  );
+                }
+
+              } catch (erroPosterior) {
+                console.warn(
+                  "Não foi possível sincronizar novamente a lista:",
+                  erroPosterior
+                );
+              }
+            },
+            2000
+          );
+
+        } catch (erroAtualizacao) {
+          console.error(
+            "O anexo foi excluído, mas a consulta da lista falhou:",
+            erroAtualizacao
+          );
+
+          /*
+           * Como o Flow informou sucesso, removemos somente
+           * o card clicado, sem mostrar mensagem piscando.
+           */
+          if (card) {
+            card.remove();
+          }
+
+          mostrarListaVaziaSeNecessario(
+              lista
+            );
+
+            atualizarValidacaoDaLista(
+              lista
+            );
+
+            /*
+            * O Flow retornou sucesso, portanto tenta
+            * atualizar a filha após o Dataverse sincronizar.
+            */
+            recarregarPaginaFilhaAnexos(
+              2500
+            );
+        }
+      })
+      .fail(function (xhr) {
+        console.error(
+          "Erro ao excluir anexo:",
+          xhr
+        );
+
+        alert(
+          "Erro ao excluir o arquivo. Tente novamente."
+        );
+
+        /*
+         * Restaura somente o card clicado.
+         */
+        btn.disabled = false;
+        btn.innerHTML =
+          conteudoOriginalBotao;
+
+        btn.setAttribute(
+          "aria-label",
+          "Excluir arquivo"
+        );
+
+        btn.setAttribute(
+          "title",
+          "Excluir arquivo"
+        );
+
+        if (card) {
+          card.classList.remove(
+            "is-deleting"
+          );
+        }
+      });
+    }
+  );
+
+})();
+
+// ======================================================
+// ATUALIZAR RÓTULO DA QUANTIDADE DE ANEXOS
+// ======================================================
+
+(function () {
+  "use strict";
+
+  function atualizarRotuloQuantidadeAnexosFSA() {
+  const lista =
+    document.getElementById(
+      "listaAnexosFSA"
+    );
+
+  const rotulo =
+    document.getElementById(
+      "rotuloQuantidadeAnexosFSA"
+    );
+
+  const btnLimpar =
+    document.getElementById(
+      "btnLimparAnexosFSA"
+    );
+
+  if (!lista || !rotulo) {
+    return;
+  }
+
+  /*
+   * Não altera o texto durante a atualização
+   * para evitar a exibição momentânea de zero.
+   */
+  if (
+    lista.classList.contains("is-loading") ||
+    lista.getAttribute("aria-busy") === "true"
+  ) {
+    return;
+  }
+
+  const quantidade =
+    lista.querySelectorAll(
+      ".fsa-anexo-card:not(.is-deleting)"
+    ).length;
+
+  if (quantidade === 0) {
+    rotulo.textContent =
+      "";
+
+    rotulo.classList.add(
+      "sem-anexos"
+    );
+  } else {
+    rotulo.textContent =
+      "[" +
+      quantidade +
+      "] Arquivos carregados";
+
+    rotulo.classList.remove(
+      "sem-anexos"
+    );
+  }
+
+  /*
+   * LIMPAR ANEXOS aparece apenas na etapa 2
+   * e quando existir pelo menos um card.
+   */
+  if (btnLimpar) {
+    const step2 =
+      document.getElementById("step2");
+
+    const step2Visivel =
+      !!step2 &&
+      (
+        step2.classList.contains("active") ||
+        step2.offsetParent !== null
+      );
+
+    btnLimpar.style.setProperty(
+      "display",
+      quantidade > 0 && step2Visivel
+        ? "inline-flex"
+        : "none",
+      "important"
+    );
+  }
+}
+
+  function inicializarRotuloAnexosFSA() {
+    const lista =
+      document.getElementById(
+        "listaAnexosFSA"
+      );
+
+    if (!lista) {
+      return;
+    }
+
+    if (
+      lista.dataset
+        .observadorQuantidadeAtivo ===
+      "true"
+    ) {
+      atualizarRotuloQuantidadeAnexosFSA();
+      return;
+    }
+
+    lista.dataset
+      .observadorQuantidadeAtivo =
+      "true";
+
+    /*
+     * Detecta:
+     * - upload concluído;
+     * - exclusão concluída;
+     * - substituição do HTML da lista;
+     * - finalização do estado de carregamento.
+     */
+    const observer =
+      new MutationObserver(
+        function () {
+          atualizarRotuloQuantidadeAnexosFSA();
+        }
+      );
+
+    observer.observe(
+      lista,
+      {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [
+          "class",
+          "aria-busy"
+        ]
+      }
+    );
+
+    /*
+     * A lista já dispara change depois
+     * das atualizações existentes.
+     */
+    lista.addEventListener(
+      "change",
+      atualizarRotuloQuantidadeAnexosFSA
+    );
+
+    atualizarRotuloQuantidadeAnexosFSA();
+  }
+
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    inicializarRotuloAnexosFSA
+  );
+
+  [
+    300,
+    800,
+    1500
+  ].forEach(
+    function (tempo) {
+      window.setTimeout(
+        inicializarRotuloAnexosFSA,
+        tempo
+      );
+    }
+  );
+
+})();
+
+// ======================================================
+// LIMPAR TODOS OS ANEXOS DO FSA
+// ======================================================
+
+(function () {
+  "use strict";
+
+  if (window.__limparTodosAnexosFSAAtivo) {
+    return;
+  }
+
+  window.__limparTodosAnexosFSAAtivo =
+    true;
+
+  const FLOW_EXCLUIR_ANEXO =
+    "/_api/cloudflow/v1.0/trigger/274f69ba-5440-f111-bec7-7ced8da81546";
+
+  const DOCUMENT_ID =
+    "{{ solicitacaoId }}";
+
+
+  function esperar(tempo) {
+    return new Promise(function (resolve) {
+      window.setTimeout(
+        resolve,
+        tempo
+      );
+    });
+  }
+
+
+  function executarExclusaoAnexo(
+    anexoId
+  ) {
+    return new Promise(
+      function (resolve, reject) {
+
+        const payload = {
+          eventData: JSON.stringify({
+            DocumentId:
+              DOCUMENT_ID,
+
+            AnexoId:
+              anexoId,
+
+            QtdAnexado:
+              "0"
+          })
+        };
+
+        shell.ajaxSafePost({
+          type:
+            "POST",
+
+          url:
+            FLOW_EXCLUIR_ANEXO,
+
+          contentType:
+            "application/json",
+
+          data:
+            JSON.stringify(
+              payload
+            ),
+
+          processData:
+            false
+        })
+        .done(function (resposta) {
+          resolve(resposta);
+        })
+        .fail(function (xhr) {
+          reject(xhr);
+        });
+      }
+    );
+  }
+
+
+  function recarregarPaginaFilha() {
+    const iframe =
+      document.getElementById(
+        "iframeAnexosFSA"
+      );
+
+    if (!iframe) {
+      return;
+    }
+
+    const srcAtual =
+      iframe.getAttribute("src") ||
+      iframe.src ||
+      "";
+
+    if (!srcAtual) {
+      return;
+    }
+
+    const urlFilha =
+      new URL(
+        srcAtual,
+        window.location.origin
+      );
+
+    urlFilha.searchParams.set(
+      "_capacidade",
+      String(Date.now())
+    );
+
+    iframe.src =
+      urlFilha.toString();
+  }
+
+
+  function atualizarEstadoVazio() {
+    const lista =
+      document.getElementById(
+        "listaAnexosFSA"
+      );
+
+    const rotulo =
+      document.getElementById(
+        "rotuloQuantidadeAnexosFSA"
+      );
+
+    const btnLimpar =
+      document.getElementById(
+        "btnLimparAnexosFSA"
+      );
+
+    if (lista) {
+      lista.innerHTML = `
+        
+      `;
+
+      lista.dispatchEvent(
+        new Event(
+          "change",
+          {
+            bubbles: true
+          }
+        )
+      );
+    }
+
+    if (rotulo) {
+      rotulo.textContent =
+        "";
+
+      rotulo.classList.add(
+        "sem-anexos"
+      );
+    }
+
+    if (btnLimpar) {
+      btnLimpar.style.setProperty(
+        "display",
+        "none",
+        "important"
+      );
+    }
+  }
+
+
+  function fecharModalLimparAnexos(
+  forcarFechamento
+) {
+  const modal =
+    document.getElementById(
+      "modalLimparAnexosFSA"
+    );
+
+  if (!modal) {
+    document.body.style.overflow = "";
+    return;
+  }
+
+  const exclusaoEmAndamento =
+    modal.dataset.excluindo === "true";
+
+  /*
+   * Enquanto as exclusões estiverem acontecendo,
+   * nenhum fechamento manual será permitido.
+   */
+  if (
+    exclusaoEmAndamento &&
+    forcarFechamento !== true
+  ) {
+    return;
+  }
+if (
+  typeof modal._eventoEscape ===
+  "function"
+) {
+  document.removeEventListener(
+    "keydown",
+    modal._eventoEscape
+  );
+}
+  modal.remove();
+
+  document.body.style.overflow = "";
+}
+
+
+  function abrirModalLimparAnexos() {
+    fecharModalLimparAnexos();
+
+    const modal =
+      document.createElement("div");
+
+    modal.id =
+      "modalLimparAnexosFSA";
+
+    modal.innerHTML = `
+      <div class="pp-modal-backdrop">
+
+        <div class="pp-modal">
+
+          <h3>
+            Limpar anexos
+          </h3>
+
+          <p>
+            Todos os arquivos carregados serão excluídos.
+            Esta ação não poderá ser desfeita.
+          </p>
+
+          <p>
+            Deseja continuar?
+          </p>
+
+          <div class="pp-modal-actions">
+
+            <button
+              type="button"
+              id="btnCancelarLimparAnexosFSA"
+              class="btn-cloud-outline"
+            >
+              CANCELAR
+            </button>
+
+            <button
+              type="button"
+              id="btnConfirmarLimparAnexosFSA"
+              class="btn-cloud"
+            >
+              CONFIRMAR
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+    `;
+
+    document.body.appendChild(
+      modal
+    );
+
+    document.body.style.overflow =
+      "hidden";
+
+    const btnCancelar =
+      document.getElementById(
+        "btnCancelarLimparAnexosFSA"
+      );
+
+    const btnConfirmar =
+      document.getElementById(
+        "btnConfirmarLimparAnexosFSA"
+      );
+
+    btnCancelar?.addEventListener(
+  "click",
+  function () {
+    if (
+      modal.dataset.excluindo === "true"
+    ) {
+      return;
+    }
+
+    fecharModalLimparAnexos();
+  }
+);
+
+   const modalBackdrop =
+  modal.querySelector(
+    ".pp-modal-backdrop"
+  );
+
+modalBackdrop?.addEventListener(
+  "click",
+  function (event) {
+    /*
+     * Durante a exclusão, clicar fora
+     * não fecha o modal.
+     */
+    if (
+      modal.dataset.excluindo === "true"
+    ) {
+      return;
+    }
+
+    if (
+      event.target === modalBackdrop
+    ) {
+      fecharModalLimparAnexos();
+    }
+  }
+);
+
+
+    btnConfirmar?.addEventListener(
+      "click",
+      async function () {
+
+        if (
+          btnConfirmar.dataset
+            .executando === "true"
+        ) {
+          return;
+        }
+
+        const lista =
+          document.getElementById(
+            "listaAnexosFSA"
+          );
+
+        if (!lista) {
+          return;
+        }
+
+        const cards =
+          Array.from(
+            lista.querySelectorAll(
+              ".fsa-anexo-card:not(.is-deleting)"
+            )
+          );
+
+        if (!cards.length) {
+          fecharModalLimparAnexos();
+          atualizarEstadoVazio();
+          return;
+        }
+
+        if (
+          !window.shell ||
+          typeof shell.ajaxSafePost !==
+            "function"
+        ) {
+          alert(
+            "Contexto de segurança do portal não disponível."
+          );
+
+          return;
+        }
+
+        /*
+ * Bloqueia todas as formas de fechamento
+ * enquanto as exclusões estiverem acontecendo.
+ */
+modal.dataset.excluindo =
+  "true";
+
+modal.classList.add(
+  "is-excluindo"
+);
+
+btnConfirmar.dataset.executando =
+  "true";
+
+btnConfirmar.disabled =
+  true;
+
+btnConfirmar.textContent =
+  "EXCLUINDO...";
+
+
+/*
+ * Desabilita o botão CANCELAR.
+ */
+if (btnCancelar) {
+  btnCancelar.disabled =
+    true;
+
+  btnCancelar.setAttribute(
+    "aria-disabled",
+    "true"
+  );
+}
+
+
+/*
+ * Desabilita um possível botão X.
+ */
+const btnFecharModal =
+  modal.querySelector(
+    ".pp-modal-close, " +
+    ".modal-close, " +
+    "[data-modal-close], " +
+    "[aria-label='Fechar']"
+  );
+
+if (btnFecharModal) {
+  btnFecharModal.disabled =
+    true;
+
+  btnFecharModal.setAttribute(
+    "aria-disabled",
+    "true"
+  );
+
+  btnFecharModal.style.pointerEvents =
+    "none";
+}
+
+        let quantidadeExcluida =
+          0;
+
+        try {
+          /*
+           * Executa sequencialmente para não disparar
+           * vários Flows ao mesmo tempo.
+           */
+          for (
+            const card of cards
+          ) {
+            const anexoId =
+              card.getAttribute(
+                "data-anexo-id"
+              );
+
+            if (!anexoId) {
+              continue;
+            }
+
+            card.classList.add(
+              "is-deleting"
+            );
+
+            const btnExcluir =
+              card.querySelector(
+                ".fsa-anexo-delete"
+              );
+
+            if (btnExcluir) {
+              btnExcluir.disabled =
+                true;
+            }
+
+            await executarExclusaoAnexo(
+              anexoId
+            );
+
+            quantidadeExcluida++;
+
+            /*
+             * Remove somente depois do retorno
+             * de sucesso do Flow.
+             */
+            card.remove();
+
+            lista.dispatchEvent(
+              new Event(
+                "change",
+                {
+                  bubbles: true
+                }
+              )
+            );
+
+            /*
+             * Pequeno intervalo entre os Flows.
+             */
+            await esperar(500);
+          }
+
+          /*
+          * Todas as exclusões retornaram sucesso.
+          */
+          atualizarEstadoVazio();
+
+          /*
+          * Atualiza a capacidade da página filha.
+          */
+          window.setTimeout(
+            recarregarPaginaFilha,
+            1500
+          );
+
+          /*
+          * Força o fechamento somente após
+          * a conclusão de todas as exclusões.
+          */
+          fecharModalLimparAnexos(
+            true
+          );
+
+       } catch (erro) {
+  console.error(
+    "Erro ao limpar todos os anexos:",
+    erro
+  );
+
+  /*
+   * A exclusão falhou.
+   * Mantém o modal aberto, mas libera novamente
+   * as formas normais de fechamento.
+   */
+  modal.dataset.excluindo =
+    "false";
+
+  modal.classList.remove(
+    "is-excluindo"
+  );
+
+
+  /*
+   * Reabilita o botão CANCELAR.
+   */
+  if (btnCancelar) {
+    btnCancelar.disabled =
+      false;
+
+    btnCancelar.removeAttribute(
+      "aria-disabled"
+    );
+  }
+
+
+  /*
+   * Reabilita um possível botão X.
+   */
+  if (btnFecharModal) {
+    btnFecharModal.disabled =
+      false;
+
+    btnFecharModal.removeAttribute(
+      "aria-disabled"
+    );
+
+    btnFecharModal.style.pointerEvents =
+      "";
+  }
+
+
+  /*
+   * Reabilita os cards que não conseguiram
+   * ser excluídos.
+   */
+  lista
+    .querySelectorAll(
+      ".fsa-anexo-card.is-deleting"
+    )
+    .forEach(function (cardPendente) {
+      cardPendente.classList.remove(
+        "is-deleting"
+      );
+
+      const btnExcluir =
+        cardPendente.querySelector(
+          ".fsa-anexo-delete"
+        );
+
+      if (btnExcluir) {
+        btnExcluir.disabled =
+          false;
+      }
+    });
+
+
+  /*
+   * Reabilita o botão CONFIRMAR como
+   * TENTAR NOVAMENTE.
+   */
+  btnConfirmar.disabled =
+    false;
+
+  btnConfirmar.dataset.executando =
+    "false";
+
+  btnConfirmar.textContent =
+    "TENTAR NOVAMENTE";
+
+
+  alert(
+    quantidadeExcluida > 0
+      ? "Alguns arquivos foram excluídos, mas não foi possível concluir a limpeza."
+      : "Não foi possível excluir os anexos."
+  );
+
+
+  /*
+   * Atualiza a contagem com os cards
+   * que ainda permanecem na página.
+   */
+  lista.dispatchEvent(
+    new Event(
+      "change",
+      {
+        bubbles: true
+      }
+    )
+  );
+
+
+  /*
+   * Atualiza a capacidade da página filha
+   * considerando os arquivos que já foram excluídos.
+   */
+  window.setTimeout(
+    recarregarPaginaFilha,
+    1500
+  );
+}
+      
+      }
+    );
+
+
+    /*
+     * Controla o fechamento pela tecla ESC.
+     * Este código precisa permanecer dentro de
+     * abrirModalLimparAnexos(), pois usa a variável modal.
+     */
+    function bloquearEscapeDuranteExclusao(
+      event
+    ) {
+      if (
+        event.key !== "Escape"
+      ) {
+        return;
+      }
+
+      if (
+        modal.dataset.excluindo === "true"
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        return;
+      }
+
+      fecharModalLimparAnexos();
+    }
+
+
+    modal._eventoEscape =
+      bloquearEscapeDuranteExclusao;
+
+
+    document.addEventListener(
+      "keydown",
+      bloquearEscapeDuranteExclusao
+    );
+
+  }
+
+  function inicializarBotaoLimparAnexos() {
+    const btn =
+      document.getElementById(
+        "btnLimparAnexosFSA"
+      );
+
+    if (!btn) {
+      return;
+    }
+
+    if (
+      btn.dataset
+        .limparInicializado ===
+      "true"
+    ) {
+      return;
+    }
+
+    btn.dataset
+      .limparInicializado =
+      "true";
+
+    btn.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        abrirModalLimparAnexos();
+      }
+    );
+  }
+
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    inicializarBotaoLimparAnexos
+  );
+
+  [
+    300,
+    800,
+    1500
+  ].forEach(
+    function (tempo) {
+      window.setTimeout(
+        inicializarBotaoLimparAnexos,
+        tempo
+      );
+    }
+  );
+
+})();
+</script>

@@ -1,0 +1,2210 @@
+ /* FAB - POSSO AJUDAR */
+.faq-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+
+  background: #0027bd;
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 26px;
+  font-weight: 800;
+  text-decoration: none;
+
+  box-shadow:
+    0 6px 16px rgba(0, 39, 189, 0.45);
+
+  z-index: 9999;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.faq-fab:hover {
+  transform: translateY(-4px);
+  background: #001e99;
+  box-shadow:
+    0 10px 24px rgba(0, 39, 189, 0.55);
+}
+
+/* Tooltip */
+.faq-fab-tooltip {
+  position: absolute;
+  right: 68px;
+  white-space: nowrap;
+
+  background: #111827;
+  color: #ffffff;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: all 0.2s ease;
+}
+
+.faq-fab:hover .faq-fab-tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn-minhas-solicitacoes {
+  background-color: #0027bd;
+  color: #ffffff !important;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none !important;
+  display: inline-block;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+}
+
+.btn-minhas-solicitacoes:hover,
+.btn-minhas-solicitacoes:focus,
+.btn-minhas-solicitacoes:active {
+  background-color: #17e3cb;
+  color: #0027bd !important;
+  text-decoration: none !important;  
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+}
+
+/* ===============================
+   BOTÕES
+   =============================== */
+/* ===============================
+   BOTÃO PRIMÁRIO – PADRÃO FLUENT
+   =============================== */
+.btn-cloud {
+  background-color: var(--brand-color) !important;
+  color: #ffffff !important;
+  width: auto !important;
+  min-width: 180px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 32px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  border: none !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+/* Hover */
+.btn-cloud:hover {
+  background-color: var(--secondary-color) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(23, 227, 203, 0.4) !important;
+}
+
+/* Active */
+.btn-cloud:active {
+  transform: translateY(0) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Focus (acessibilidade) */
+.btn-cloud:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(23, 227, 203, 0.35) !important;
+}
+
+.btn-cloud-outline {
+  background-color: #ffffff !important;
+  color: var(--brand-color) !important;
+  border: 2px solid var(--brand-color) !important;
+}
+
+.btn-cloud-outline:hover {
+  background-color: var(--secondary-color);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(23, 227, 203, 0.4);
+}
+
+.btn-cloud-outline {
+  background-color: #ffffff !important;
+  color: var(--brand-color) !important;
+  border: 2px solid var(--brand-color) !important;
+  border-radius: 8px !important;
+}
+
+/* Hover outline */
+.btn-cloud-outline:hover {
+  background-color: var(--secondary-color) !important;
+  color: #ffffff !important;
+  border-color: var(--secondary-color) !important;
+}
+
+/* Active outline */
+.btn-cloud-outline:active {
+  transform: translateY(0) !important;
+}
+
+/* Focus outline */
+.btn-cloud-outline:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(23, 227, 203, 0.35) !important;
+}
+.fsa-card{
+background:#fff;
+border-radius:16px;
+padding:32px;
+box-shadow:0 10px 15px -3px rgba(0,0,0,0.05),0 4px 6px -2px rgba(0,0,0,0.02);
+border:1px solid #f3f4f6;
+width:100%;
+max-width:100%;
+margin:auto;
+}
+
+.fsa-header{
+text-align:center;
+margin-bottom:30px;
+}
+
+.fsa-title{
+color:#0027bd;
+font-size:32px;
+font-weight:700;
+margin-bottom:8px;
+}
+
+.fsa-subtitle{
+color:#6b7280;
+font-size:16px;
+}
+
+.fsa-step-indicator{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+margin-top:16px;
+}
+
+.fsa-step-circle{
+width:36px;
+height:36px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:700;
+background:#e5e7eb;
+}
+
+.fsa-step-circle.active{
+background:#17e3cb;
+color:white;
+}
+
+.fsa-step-circle.total{
+background:#0027bd;
+color:white;
+}
+
+.fsa-step{
+display:none;
+}
+
+.fsa-step.active{
+display:block;
+}
+
+.fsa-buttons{
+margin-top:30px;
+display:flex;
+}
+
+.fsa-buttons.right{
+justify-content:flex-end;
+}
+
+.fsa-buttons.left{
+justify-content:flex-start;
+}
+
+.fsa-buttons.between{
+justify-content:space-between;
+}
+
+.entityform .actions{
+display:flex;
+justify-content:space-between;
+gap:12px;
+margin-top:24px;
+}
+
+.entityform input[type="submit"]{
+background:#0027bd;
+border:none;
+padding:10px 22px;
+border-radius:8px;
+color:white;
+font-weight:600;
+}
+
+.entityform input[type="submit"]:hover{
+background:#001e91;
+}
+.fsa-step{
+display:none;
+}
+
+.fsa-step.active{
+display:block;
+}
+
+.fsa-buttons{
+display:flex;
+margin-bottom:20px;
+}
+
+.fsa-buttons.right{
+justify-content:flex-end;
+}
+
+.fsa-buttons.left{
+justify-content:flex-start;
+}
+
+.fsa-buttons.between{
+justify-content:space-between;
+}
+.fsa-step{
+display:none;
+}
+
+.fsa-step.active{
+display:block;
+}
+
+
+.fsa-nav-buttons{
+display:flex;
+justify-content:flex-end;
+gap:12px;
+margin-top:30px;
+}
+.fsa-form-card{
+
+background:#ffffff;
+padding:40px;
+border-radius:10px;
+border:1px solid #e5e7eb;
+width:100%;
+max-width:100%;
+padding:40px 0;
+
+}
+.fsa-form-card .ppFlexContainer{
+width:100%;
+max-width:100%;
+height: 100%;
+max-height: 100%;
+}
+
+.fsa-form-card .container,
+.fsa-form-card .container-fluid{
+max-width:100% !important;
+width:100% !important;
+}
+
+.fsa-page-shell{
+  width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.fsa-white-card{
+  width: 100%;
+  max-width: none;
+  margin: 0 !important;
+  padding: 42px 36px 32px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 22px;
+  overflow: visible !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+  border: 1px solid rgba(229, 231, 235, 0.9);
+  box-sizing: border-box;
+}
+
+#custom-modern-form.modern-form-wrapper{
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.form-header{
+  margin-bottom: 18px;
+}
+
+.fsa-step-indicator{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 26px;
+}
+
+.power-pages-form-container{
+  width: 100%;
+}
+
+.fsa-nav-buttons{
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 26px;
+}
+
+.fsa-white-card .row{
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.fsa-white-card .col-12{
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+@media (max-width: 768px){
+  .fsa-white-card{
+    padding: 26px 18px 22px;
+    border-radius: 18px;
+  }
+
+  #custom-modern-form.modern-form-wrapper{
+    max-width: 100%;
+  }
+}
+/* ===============================
+   CONTAINER NOVOS ANEXOS - ETAPA 2
+   =============================== */
+
+.fsa-anexos-container {
+  width: 100%;
+  margin-top: 34px;
+  padding: 28px 30px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 39, 189, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+}
+
+.fsa-anexos-header {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.fsa-anexos-header h3 {
+  margin: 0 0 6px 0;
+  color: #0027bd;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.fsa-anexos-header p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 15px;
+}
+
+.fsa-anexos-form {
+  width: 100%;
+}
+
+.fsa-anexos-container .entityform .actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .fsa-anexos-container {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+}
+.fsa-anexos-action {
+  width: 100%;
+  margin: 24px 0 10px 0;
+}
+
+.btn-fsa-anexos-full {
+  width: 100%;
+  min-height: 116px;
+  padding: 28px 32px;
+  border-radius: 22px;
+  border: 2px dashed rgba(0, 39, 189, 0.35);
+  background: #ffffff;
+  color: #0027bd;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  transition: all .25s ease;
+  position: relative;
+}
+
+.btn-fsa-anexos-full:hover {
+  border-color: #17e3cb;
+  background: #f8fffd;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(23, 227, 203, 0.22);
+}
+
+.btn-fsa-anexos-full {
+  position: relative;
+}
+
+.btn-fsa-anexos-full::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%) translateY(8px);
+  min-width: 260px;
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #17e3cb;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: 0 12px 28px rgba(0,0,0,.22);
+  transition: all .22s ease;
+  z-index: 9999;
+}
+
+.btn-fsa-anexos-full::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%) translateY(8px) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.82);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: all .22s ease;
+  z-index: 9998;
+}
+
+.btn-fsa-anexos-full:hover::after,
+.btn-fsa-anexos-full:hover::before,
+.btn-fsa-anexos-full:focus::after,
+.btn-fsa-anexos-full:focus::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.btn-fsa-anexos-full:hover::before,
+.btn-fsa-anexos-full:focus::before {
+  transform: translateX(-50%) translateY(0) rotate(45deg);
+}
+
+.fsa-anexos-action {
+  position: relative;
+  overflow: visible !important;
+  z-index: 20;
+}
+
+.power-pages-form-container,
+.fsa-step,
+#step2,
+#custom-modern-form {
+  overflow: visible !important;
+}
+
+
+
+
+
+
+
+.fsa-anexo-card.is-deleting .fsa-anexo-link{
+  color:#64748b;
+}
+
+
+
+.fsa-anexo-card.is-deleting .fsa-anexo-delete::after{
+  content:" Excluindo...";
+  font-size:12px;
+  font-weight:700;
+  margin-left:8px;
+  color:#0027bd;
+  white-space:nowrap;
+}
+
+@keyframes fsaDeletingWave{
+  from{ transform:translateX(-100%); }
+  to{ transform:translateX(100%); }
+}
+
+@keyframes fsaTrashPulse{
+  from{ transform:scale(1); }
+  to{ transform:scale(1.15); }
+}
+
+/* ======================================================
+   REMOVE ESPAÇO ENTRE LABEL E TEXTAREA - OBSERVAÇÕES
+   ====================================================== */
+
+#cloud_observacoes_label + .validators,
+td[data-logical-name="cloud_observacoes"] .validators,
+td[data-logical-name="cloud_observacoes"] div.validators {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Aproxima a caixa de texto do título */
+td[data-logical-name="cloud_observacoes"] .control {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Remove espaçamento interno gerado no container do campo */
+td[data-logical-name="cloud_observacoes"] .table-info {
+  margin-bottom: 4px !important;
+  padding-bottom: 0 !important;
+}
+
+/* Calendário - troca fundo branco dos dias de #FFFFFF para #FAFAFA */
+.bootstrap-datetimepicker-widget.dropdown-menu.usetwentyfour.bottom.pull-right
+  .datepicker-days table tbody tr td.day button,
+.bootstrap-datetimepicker-widget .datepicker-days td.day button,
+.bootstrap-datetimepicker-widget .datepicker table tr td button {
+  background: #FAFAFA !important;
+  background-color: #FAFAFA !important;
+}
+
+/* Fundo geral do calendário */
+.bootstrap-datetimepicker-widget,
+.bootstrap-datetimepicker-widget .datepicker,
+.bootstrap-datetimepicker-widget .datepicker-days,
+.bootstrap-datetimepicker-widget .datepicker-days table,
+.bootstrap-datetimepicker-widget .datepicker-days tbody,
+.bootstrap-datetimepicker-widget .datepicker-days tr,
+.bootstrap-datetimepicker-widget .datepicker-days td {
+  background: #FAFAFA !important;
+  background-color: #FAFAFA !important;
+}
+
+/* Calendário - texto azul no dia selecionado */
+.bootstrap-datetimepicker-widget .datepicker-days table tbody tr td.day.active button,
+.bootstrap-datetimepicker-widget .datepicker-days table tbody tr td.active button,
+.bootstrap-datetimepicker-widget .datepicker-days td.active button {
+  color: #0027bd !important;
+  -webkit-text-fill-color: #0027bd !important;
+}
+
+/* ======================================================
+   REMOVE A PRIMEIRA LINHA VAZIA DO FORM FSA — ETAPA 2
+   ====================================================== */
+
+#step2 .entity-form table.section > tbody > tr:first-child {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+#step2 .entity-form table.section > tbody > tr:first-child > td {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+/* ======================================================
+   BOTÃO FLUTUANTE — PRECISA DE AJUDA
+   ====================================================== */
+
+.faq-fab {
+  position: fixed !important;
+
+  /* Margem do canto inferior direito */
+  right: 16px !important;
+  bottom: 16px !important;
+
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px !important;
+  min-height: 84px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  background: transparent !important;
+  border: none !important;
+  border-radius: 50% !important;
+
+  color: #0027bd !important;
+  text-decoration: none !important;
+  line-height: 1 !important;
+
+  overflow: visible !important;
+  isolation: isolate;
+
+  cursor: pointer !important;
+  z-index: 9999 !important;
+
+  box-shadow: none !important;
+  outline: none !important;
+
+  transition: transform 0.25s ease !important;
+}
+
+/* Bolinha turquesa */
+.faq-fab::before {
+  content: "" !important;
+
+  position: absolute !important;
+  inset: 0 !important;
+
+  width: 84px !important;
+  height: 84px !important;
+
+  background: #17e3cb !important;
+  background-color: #17e3cb !important;
+
+  border: none !important;
+  border-radius: 50% !important;
+
+  box-shadow:
+    0 6px 16px rgba(0, 39, 189, 0.35) !important;
+
+  z-index: 3 !important;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease !important;
+}
+
+/* Remove qualquer pseudo-elemento antigo */
+.faq-fab::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Ícone azul */
+.faq-fab svg {
+  position: relative !important;
+  z-index: 4 !important;
+
+  width: 42px !important;
+  height: 42px !important;
+
+  display: block !important;
+
+  color: #0027bd !important;
+  fill: currentColor !important;
+
+  pointer-events: none !important;
+}
+
+/* Barra branca fechada */
+.faq-fab-tooltip {
+  position: absolute !important;
+
+  /* Centralizada verticalmente na bolinha */
+  top: 50% !important;
+  right: 27px !important;
+
+  width: 0 !important;
+  height: 54px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+
+  border: 2px solid #17e3cb !important;
+  border-radius: 16px !important;
+
+  color: #0027bd !important;
+
+  font-family: inherit !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-align: left !important;
+
+  white-space: nowrap !important;
+  overflow: hidden !important;
+
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+
+  /* Barra atrás da bolinha */
+  z-index: 1 !important;
+
+  transform: translateY(-50%) !important;
+  box-sizing: border-box !important;
+
+  box-shadow:
+    0 6px 16px rgba(0, 39, 189, 0.12) !important;
+
+  transition:
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s ease,
+    visibility 0.15s ease !important;
+}
+
+/* Abre a barra para a esquerda */
+.faq-fab:hover .faq-fab-tooltip,
+.faq-fab:focus .faq-fab-tooltip,
+.faq-fab:focus-visible .faq-fab-tooltip {
+  width: 250px !important;
+
+  /* Reserva espaço para a bolinha */
+  padding: 0 84px 0 24px !important;
+
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+
+  color: #0027bd !important;
+
+  opacity: 1 !important;
+  visibility: visible !important;
+
+  transform: translateY(-50%) !important;
+}
+
+/* Movimento no hover */
+.faq-fab:hover,
+.faq-fab:focus,
+.faq-fab:active {
+  background: transparent !important;
+  color: #0027bd !important;
+  text-decoration: none !important;
+
+  transform: translateY(-4px) !important;
+
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Efeito da bolinha */
+.faq-fab:hover::before,
+.faq-fab:focus::before {
+  background: #17e3cb !important;
+
+  transform: scale(1.03) !important;
+
+  box-shadow:
+    0 10px 24px rgba(0, 39, 189, 0.42) !important;
+}
+
+/* Foco pelo teclado */
+.faq-fab:focus-visible::before {
+  box-shadow:
+    0 0 0 4px rgba(23, 227, 203, 0.35),
+    0 10px 24px rgba(0, 39, 189, 0.42) !important;
+}
+
+/* ======================================================
+   ÁREA DE CARREGAMENTO DE ANEXOS
+   ====================================================== */
+
+.fsa-carregar-anexos-area {
+  width: 100%;
+  margin: 28px 0 20px;
+}
+
+
+/* ======================================================
+   TEXTO INFORMATIVO
+   ====================================================== */
+
+.fsa-carregar-anexos-info {
+  width: 100%;
+
+  margin-bottom: 14px;
+  padding: 14px 16px;
+
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+
+  color: #475569;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  box-sizing: border-box;
+}
+
+.fsa-carregar-anexos-info strong {
+  color: #0027bd;
+  font-weight: 800;
+}
+
+
+/* ======================================================
+   CONTAINER DO BOTÃO
+   ====================================================== */
+
+.fsa-carregar-anexos-container {
+  width: 100%;
+
+  display: block;
+
+  margin: 0;
+  padding: 0;
+}
+
+
+/* ======================================================
+   BOTÃO CARREGAR — LARGURA TOTAL
+   ====================================================== */
+
+#btnCarregarAnexosFSA,
+.fsa-carregar-anexos-botao {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 120px !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  gap: 8px !important;
+
+  margin: 0 !important;
+  padding: 20px !important;
+
+  background: #f8fafc !important;
+
+  border: 2px dashed #cbd5e1 !important;
+  border-radius: 14px !important;
+
+  color: #0027bd !important;
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+
+  cursor: pointer !important;
+
+  box-shadow: none !important;
+
+  box-sizing: border-box !important;
+
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease !important;
+}
+
+
+/* ======================================================
+   SETA PARA CIMA
+   ====================================================== */
+
+.fsa-carregar-anexos-icone {
+  display: block;
+
+  color: #0027bd;
+
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+
+/* ======================================================
+   TEXTO CARREGAR
+   ====================================================== */
+
+.fsa-carregar-anexos-label {
+  display: block;
+
+  color: #0027bd;
+
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+
+  letter-spacing: 0.04em;
+}
+
+
+/* ======================================================
+   HOVER
+   ====================================================== */
+
+#btnCarregarAnexosFSA:hover,
+.fsa-carregar-anexos-botao:hover {
+  background: #eff6ff !important;
+
+  border-color: #0027bd !important;
+
+  color: #0027bd !important;
+
+  transform: translateY(-2px) !important;
+
+  box-shadow:
+    0 10px 24px
+    rgba(0, 39, 189, 0.10) !important;
+}
+
+#btnCarregarAnexosFSA:hover
+.fsa-carregar-anexos-icone,
+#btnCarregarAnexosFSA:hover
+.fsa-carregar-anexos-label {
+  color: #0027bd !important;
+}
+
+
+/* ======================================================
+   FOCO
+   ====================================================== */
+
+#btnCarregarAnexosFSA:focus-visible {
+  outline: none !important;
+
+  border-color: #0027bd !important;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(0, 39, 189, 0.16) !important;
+}
+
+
+/* ======================================================
+   CLIQUE
+   ====================================================== */
+
+#btnCarregarAnexosFSA:active {
+  transform: translateY(0) !important;
+
+  box-shadow:
+    0 4px 12px
+    rgba(0, 39, 189, 0.10) !important;
+}
+
+
+/* ======================================================
+   MOBILE
+   ====================================================== */
+
+@media (max-width: 720px) {
+
+  .fsa-carregar-anexos-area {
+    margin-top: 22px;
+  }
+
+  .fsa-carregar-anexos-info {
+    padding: 13px 14px;
+
+    font-size: 13px;
+  }
+
+  #btnCarregarAnexosFSA,
+  .fsa-carregar-anexos-botao {
+    min-height: 105px !important;
+
+    padding: 16px !important;
+  }
+
+  .fsa-carregar-anexos-icone {
+    font-size: 32px;
+  }
+
+  .fsa-carregar-anexos-label {
+    font-size: 15px;
+  }
+}
+
+/* ======================================================
+   MODAL DA PÁGINA FILHA DE ANEXOS
+   ====================================================== */
+
+.fsa-anexos-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(15, 23, 42, 0.62);
+
+  box-sizing: border-box;
+}
+
+.fsa-anexos-modal {
+  position: relative;
+
+  width: min(1100px, 96vw);
+  height: min(820px, 92vh);
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border: 1px solid rgba(0, 39, 189, 0.15);
+  border-radius: 20px;
+
+  box-shadow:
+    0 30px 80px rgba(15, 23, 42, 0.35);
+}
+
+.fsa-anexos-modal-header {
+  height: 64px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 20px;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.fsa-anexos-modal-title {
+  margin: 0;
+
+  color: #0027bd;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.fsa-anexos-modal-close {
+  width: 42px;
+  height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  color: #0027bd;
+  background: transparent;
+
+  border: none;
+  border-radius: 50%;
+
+  font-size: 30px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.fsa-anexos-modal-close:hover {
+  background: rgba(0, 39, 189, 0.08);
+}
+
+.fsa-anexos-modal-iframe {
+  width: 100%;
+  height: calc(100% - 64px);
+
+  display: block;
+
+  border: none;
+  background: #ffffff;
+}
+
+@media (max-width: 767px) {
+  .fsa-anexos-modal-overlay {
+    padding: 8px;
+  }
+
+  .fsa-anexos-modal {
+    width: 100%;
+    height: 96vh;
+
+    border-radius: 14px;
+  }
+
+  .fsa-anexos-modal-header {
+    height: 58px;
+    padding: 0 14px;
+  }
+
+  .fsa-anexos-modal-iframe {
+    height: calc(100% - 58px);
+  }
+}
+
+
+
+
+.fsa-anexos-atualizando,
+.fsa-anexos-vazio,
+.fsa-anexos-erro {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fsa-anexos-atualizando {
+  color: #0027bd;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.fsa-anexos-vazio {
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.fsa-anexos-erro {
+  color: #b42318;
+  background: #fff1f0;
+  border: 1px solid #fecaca;
+}
+
+/* ======================================================
+   LISTA DE ANEXOS DO FSA — ESTILO DA PÁGINA FILHA
+   Cards lado a lado
+   ====================================================== */
+
+.fsa-lista-anexos {
+  width: 100%;
+  display: grid;
+
+  /*
+   * Mantém os anexos lado a lado.
+   * Cada card terá no mínimo 340px.
+   */
+  grid-template-columns:
+    repeat(
+      auto-fill,
+      minmax(340px, 1fr)
+    );
+
+  gap: 14px;
+  align-items: stretch;
+
+  margin: 18px 0 8px;
+  padding: 0;
+
+  transition: opacity 0.2s ease;
+}
+
+.fsa-lista-anexos.is-loading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+
+
+
+/* ======================================================
+   NOME DO ARQUIVO
+   ====================================================== */
+
+.fsa-anexo-nome {
+  min-width: 0;
+  width: 100%;
+
+  display: block;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: #0f172a;
+
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+
+  text-decoration: none !important;
+}
+
+.fsa-anexo-nome:hover,
+.fsa-anexo-nome:focus {
+  color: #0027bd;
+  text-decoration: none !important;
+}
+
+
+
+
+
+
+/* ======================================================
+   ESTADO DURANTE EXCLUSÃO
+   ====================================================== */
+
+.fsa-anexo-card.is-deleting {
+  pointer-events: none;
+
+  background: #fff7f7;
+  border-color: #fecaca;
+
+  opacity: 0.72;
+}
+
+.fsa-anexo-card.is-deleting::after {
+  content: "Excluindo...";
+
+  position: absolute;
+  right: 62px;
+  bottom: 8px;
+
+  color: #dc2626;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+
+/* ======================================================
+   MENSAGENS DA LISTA
+   ====================================================== */
+
+.fsa-anexos-atualizando,
+.fsa-anexos-vazio,
+.fsa-anexos-erro {
+  grid-column: 1 / -1;
+
+  width: 100%;
+
+  padding: 16px 18px;
+
+  border-radius: 14px;
+
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+
+  box-sizing: border-box;
+}
+
+.fsa-anexos-atualizando {
+  color: #0027bd;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.fsa-anexos-vazio {
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.fsa-anexos-erro {
+  color: #b42318;
+  background: #fff1f0;
+  border: 1px solid #fecaca;
+}
+
+
+/* ======================================================
+   RESPONSIVIDADE
+   ====================================================== */
+
+@media (max-width: 1100px) {
+  .fsa-lista-anexos {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+}
+
+@media (max-width: 720px) {
+  .fsa-lista-anexos {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .fsa-anexo-card {
+    min-height: 72px;
+
+    grid-template-columns:
+      44px
+      minmax(0, 1fr)
+      38px;
+
+    gap: 11px;
+
+    padding: 12px;
+  }
+
+  .fsa-anexo-card::before {
+    width: 44px;
+    height: 44px;
+
+    border-radius: 11px;
+
+    font-size: 19px;
+  }
+
+  .fsa-anexo-delete {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+}
+
+/* ======================================================
+   EXCLUSÃO DO ANEXO — SOMENTE NO CARD CLICADO
+   ====================================================== */
+
+.fsa-anexo-card.is-deleting {
+  pointer-events: none;
+
+  background: #eff6ff;
+  border-color: #93c5fd;
+
+  opacity: 1;
+  transform: none;
+
+  box-shadow:
+    0 7px 18px rgba(0, 39, 189, 0.08);
+}
+
+.fsa-anexo-card.is-deleting .fsa-anexo-nome {
+  color: #64748b;
+
+  /*
+   * Reserva espaço para o texto EXCLUINDO...
+   */
+  padding-bottom: 18px;
+}
+
+/* Status somente no card que está sendo excluído */
+.fsa-anexo-card.is-deleting::after {
+  content: "EXCLUINDO...";
+
+  position: absolute;
+
+  left: 78px;
+  bottom: 12px;
+
+  color: #0027bd;
+
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+
+  letter-spacing: 0.06em;
+
+  animation:
+    fsaStatusExcluindo 0.9s ease-in-out infinite alternate;
+}
+
+/* Botão onde ficará o spinner */
+.fsa-anexo-card.is-deleting .fsa-anexo-delete {
+  background: #dbeafe;
+  color: #0027bd;
+
+  cursor: wait;
+  transform: none;
+  opacity: 1;
+}
+
+/* Spinner */
+.fsa-delete-spinner {
+  width: 18px;
+  height: 18px;
+
+  display: inline-block;
+
+  border: 2px solid #bfdbfe;
+  border-top-color: #0027bd;
+  border-radius: 50%;
+
+  animation:
+    fsaDeleteSpinner 0.7s linear infinite;
+}
+
+@keyframes fsaDeleteSpinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fsaStatusExcluindo {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .fsa-anexo-card.is-deleting::after {
+    left: 67px;
+    bottom: 10px;
+  }
+}
+
+/* ======================================================
+   ETAPA 2 — REMOVER ESPAÇO DO BOTÃO NATIVO DO ENTITY FORM
+   Mantém o botão no DOM para o JavaScript executar click()
+   ====================================================== */
+
+#step2 .fsa-form-sem-anexos .entityform .actions,
+#step2 .fsa-form-sem-anexos .crmEntityFormView .actions,
+#step2 .fsa-form-sem-anexos form .actions {
+  position: absolute !important;
+
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border: 0 !important;
+
+  overflow: hidden !important;
+
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+
+  white-space: nowrap !important;
+
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Remove sobras de margem no final do formulário */
+#step2 .fsa-form-sem-anexos .entityform,
+#step2 .fsa-form-sem-anexos .crmEntityFormView,
+#step2 .fsa-form-sem-anexos form,
+#step2 .fsa-form-sem-anexos fieldset,
+#step2 .fsa-form-sem-anexos .tab {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* ======================================================
+   ALINHAMENTO DO BLOCO DE ANEXOS COM OS CAMPOS DO FORM
+   ====================================================== */
+
+#step2 .fsa-carregar-anexos-area,
+#step2 .fsa-lista-anexos {
+  width: calc(100% - 44px) !important;
+  max-width: calc(100% - 44px) !important;
+
+  margin-left: auto !important;
+  margin-right: auto !important;
+
+  box-sizing: border-box !important;
+}
+
+#step2 .fsa-carregar-anexos-area {
+  margin-top: 0 !important;
+  margin-bottom: 20px !important;
+}
+
+#step2 .fsa-lista-anexos {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(
+      auto-fill,
+      minmax(290px, 310px)
+    ) !important;
+
+  justify-content: start !important;
+  align-items: stretch !important;
+
+  gap: 14px !important;
+
+  margin-top: 18px !important;
+  margin-bottom: 8px !important;
+}
+
+@media (max-width: 720px) {
+  #step2 .fsa-carregar-anexos-area,
+  #step2 .fsa-lista-anexos {
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+  }
+
+  #step2 .fsa-lista-anexos {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ======================================================
+   ANEXOS DA PÁGINA PAI — MESMO PADRÃO DA FILHA
+   ====================================================== */
+
+#step2 .fsa-lista-anexos {
+  width: calc(100% - 44px) !important;
+  max-width: calc(100% - 44px) !important;
+
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(
+      auto-fill,
+      minmax(350px, 1fr)
+    ) !important;
+
+  align-items: stretch !important;
+  justify-content: start !important;
+
+  gap: 14px !important;
+
+  margin:
+    18px
+    auto
+    8px !important;
+
+  padding: 0 !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* CARD */
+
+#step2 .fsa-anexo-card {
+  position: relative;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 80px !important;
+
+  display: flex !important;
+  align-items: center !important;
+
+  gap: 14px !important;
+
+  padding: 14px 16px !important;
+
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 16px !important;
+
+  box-shadow:
+    0 7px 18px
+    rgba(15, 23, 42, 0.05) !important;
+
+  box-sizing: border-box !important;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease !important;
+}
+
+#step2 .fsa-anexo-card:hover {
+  border-color: #93c5fd !important;
+  background: #ffffff !important;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 10px 24px
+    rgba(15, 23, 42, 0.09) !important;
+}
+
+
+/* PREVIEW */
+
+#step2 .fsa-anexo-preview {
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  overflow: hidden !important;
+
+  background: #eff6ff !important;
+  border: 1px solid #dbeafe !important;
+  border-radius: 13px !important;
+
+  color: #0027bd !important;
+
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em !important;
+
+  box-sizing: border-box !important;
+}
+
+#step2 .fsa-anexo-preview img {
+  width: 100% !important;
+  height: 100% !important;
+
+  display: block;
+
+  object-fit: cover !important;
+  object-position: center !important;
+
+  background: #ffffff !important;
+}
+
+
+/* EXTENSÃO */
+
+#step2 .fsa-anexo-extensao {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #0027bd;
+
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+
+  text-transform: uppercase;
+  text-align: center;
+}
+
+
+/* INFORMAÇÕES */
+
+#step2 .fsa-anexo-info {
+  flex: 1 1 auto;
+
+  min-width: 0;
+
+  text-align: left;
+}
+
+
+/* NOME */
+
+#step2 .fsa-anexo-nome {
+  width: 100%;
+  min-width: 0;
+
+  display: block;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: #0f172a !important;
+
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+
+  text-decoration: none !important;
+}
+
+#step2 .fsa-anexo-nome:hover {
+  color: #0027bd !important;
+  text-decoration: none !important;
+}
+
+
+/*
+ * Remove o status antigo criado por pseudo-elemento,
+ * porque agora existe um elemento real no HTML.
+ */
+#step2 .fsa-anexo-nome::after {
+  content: none !important;
+  display: none !important;
+}
+
+
+/* METADADOS */
+
+#step2 .fsa-anexo-meta {
+  margin-top: 3px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+
+/* STATUS */
+
+#step2 .fsa-anexo-status {
+  margin-top: 5px;
+
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+
+  letter-spacing: 0.04em;
+}
+
+
+/* LIXEIRA */
+
+#step2 .fsa-anexo-delete {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 0 !important;
+
+  background: #fef2f2 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+
+  color: #dc2626 !important;
+
+  cursor: pointer !important;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease !important;
+}
+
+#step2 .fsa-anexo-delete:hover:not(:disabled) {
+  background: #fee2e2 !important;
+  color: #dc2626 !important;
+
+  transform: scale(1.06);
+}
+
+#step2 .fsa-anexo-delete svg {
+  width: 17px !important;
+  height: 17px !important;
+
+  display: block !important;
+
+  fill: currentColor !important;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 720px) {
+
+  #step2 .fsa-lista-anexos {
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+
+    grid-template-columns: 1fr !important;
+  }
+
+  #step2 .fsa-anexo-card {
+    gap: 11px !important;
+    padding: 13px !important;
+  }
+
+  #step2 .fsa-anexo-preview {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+
+    border-radius: 11px !important;
+  }
+
+  #step2 .fsa-anexo-delete {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+  }
+}
+
+/* ======================================================
+   MODAL DE ANEXOS — VISUAL LIMPO E FUNDO BRANCO
+   ====================================================== */
+
+.fsa-anexos-modal-overlay {
+  background: rgba(15, 23, 42, 0.48) !important;
+}
+
+.fsa-anexos-modal {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+
+  border: none !important;
+  outline: none !important;
+
+  box-shadow:
+    0 24px 70px
+    rgba(15, 23, 42, 0.22) !important;
+}
+
+.fsa-anexos-modal-header {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+
+  border: none !important;
+  border-bottom: none !important;
+
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.fsa-anexos-modal-title {
+  background: transparent !important;
+
+  border: none !important;
+  outline: none !important;
+
+  box-shadow: none !important;
+}
+
+.fsa-anexos-modal-close {
+  background: transparent !important;
+
+  border: none !important;
+  outline: none !important;
+
+  box-shadow: none !important;
+}
+
+.fsa-anexos-modal-close:hover,
+.fsa-anexos-modal-close:focus,
+.fsa-anexos-modal-close:active {
+  background: #f1f5f9 !important;
+
+  border: none !important;
+  outline: none !important;
+
+  box-shadow: none !important;
+}
+
+.fsa-anexos-modal-iframe {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+
+  border: none !important;
+  outline: none !important;
+
+  box-shadow: none !important;
+}
+
+/* ======================================================
+   MODAL DE ANEXOS DA PÁGINA PAI — SEM CARD/CONTORNO
+   ====================================================== */
+
+.fsa-anexos-modal {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Remove a linha entre o título e a página filha */
+.fsa-anexos-modal-header {
+  background: #ffffff !important;
+
+  border: none !important;
+  border-bottom: none !important;
+
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Iframe sem contorno */
+.fsa-anexos-modal-iframe {
+  background: #ffffff !important;
+
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ======================================================
+   PÁGINA FILHA DE ANEXOS EMBUTIDA NA ETAPA 2
+   ====================================================== */
+
+#step2 .fsa-anexos-inline-container {
+  width: calc(100% - 44px) !important;
+  max-width: calc(100% - 44px) !important;
+
+  margin: 0 auto 20px !important;
+  padding: 0 !important;
+
+  background: #ffffff !important;
+
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  border-radius: 0 !important;
+
+  overflow: hidden;
+
+  box-sizing: border-box !important;
+}
+
+#step2 .fsa-anexos-inline-iframe {
+  width: 100% !important;
+
+  /*
+   * Altura inicial até a página filha
+   * informar o tamanho real.
+   */
+  height: 180px;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  display: block;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  background: #ffffff !important;
+
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  overflow: hidden !important;
+
+  transition: height 0.18s ease;
+
+  box-sizing: border-box !important;
+}
+
+
+
+@media (max-width: 720px) {
+  #step2 .fsa-anexos-inline-iframe {
+    height: 180px;
+    min-height: 0 !important;
+  }
+}
+
+/* ======================================================
+   RÓTULO DA QUANTIDADE — PÁGINA PAI
+   ====================================================== */
+
+#step2 .fsa-anexos-quantidade {
+  width: calc(100% - 44px) !important;
+  max-width: calc(100% - 44px) !important;
+
+  margin: 14px auto 12px !important;
+  padding: 0 !important;
+
+  color: #0f172a !important;
+
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+
+  text-align: left !important;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#step2 .fsa-anexos-quantidade.sem-anexos {
+  color: #64748b !important;
+  font-weight: 650 !important;
+}
+
+@media (max-width: 720px) {
+  #step2 .fsa-anexos-quantidade {
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+  }
+}
+
+/* ======================================================
+   NAVEGAÇÃO — LIMPAR À ESQUERDA E AÇÕES À DIREITA
+   ====================================================== */
+
+#navWizardButtons.fsa-nav-buttons {
+  width: 100% !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+
+  gap: 24px !important;
+
+  margin-top: 26px !important;
+}
+
+#navWizardButtons .fsa-nav-buttons-direita {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+
+  gap: 12px !important;
+
+  margin-left: auto !important;
+}
+
+/* Botão branco de ação destrutiva */
+
+
+
+#btnLimparAnexosFSA:disabled {
+  opacity: 0.65 !important;
+  cursor: wait !important;
+  transform: none !important;
+}
+
+@media (max-width: 720px) {
+  #navWizardButtons.fsa-nav-buttons {
+    flex-wrap: wrap !important;
+  }
+
+  #btnLimparAnexosFSA {
+    width: 100% !important;
+  }
+
+  #navWizardButtons .fsa-nav-buttons-direita {
+    width: 100% !important;
+    justify-content: flex-end !important;
+  }
+}
+
+/* ======================================================
+   MODAL LIMPAR ANEXOS — PROCESSAMENTO
+   ====================================================== */
+
+#modalLimparAnexosFSA.is-excluindo
+.pp-modal-backdrop {
+  cursor: wait !important;
+}
+
+#modalLimparAnexosFSA.is-excluindo
+.pp-modal {
+  cursor: default !important;
+}
+
+#modalLimparAnexosFSA button:disabled {
+  opacity: 0.58 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+#modalLimparAnexosFSA
+#btnConfirmarLimparAnexosFSA:disabled {
+  cursor: wait !important;
+}
+/* ======================================================
+   BLOQUEIO DA PÁGINA PAI DURANTE O UPLOAD
+   ====================================================== */
+
+html.fsa-upload-em-processamento
+#btnPrev,
+
+html.fsa-upload-em-processamento
+#btnNext,
+
+html.fsa-upload-em-processamento
+#btnSalvar,
+
+html.fsa-upload-em-processamento
+#btnLimparAnexosFSA,
+
+html.fsa-upload-em-processamento
+#listaAnexosFSA
+.fsa-anexo-delete {
+  opacity: 0.52 !important;
+  cursor: wait !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+
+/* Nome/link do arquivo */
+
+html.fsa-upload-em-processamento
+#listaAnexosFSA
+.fsa-anexo-nome {
+  opacity: 0.58 !important;
+  cursor: wait !important;
+  pointer-events: none !important;
+  text-decoration: none !important;
+}
+
+
+/* Card continua visível, mas indica bloqueio */
+
+html.fsa-upload-em-processamento
+#listaAnexosFSA
+.fsa-anexo-card {
+  cursor: wait !important;
+}
+
+
+/* Área da navegação */
+
+html.fsa-upload-em-processamento
+#navWizardButtons {
+  cursor: wait !important;
+}

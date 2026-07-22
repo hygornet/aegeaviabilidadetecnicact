@@ -1,0 +1,215 @@
+- adx_name: Restrict Read on Minhas Solicitações V2
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 09df6a24-5346-f736-6cfa-d5225a2132f4
+  adx_webpageid: ebc9d1f4-fe58-d80c-5d8c-181e76a90514
+- adx_name: Restrict Read on Anexo Comprovante
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 19f03bd1-a833-3d0a-9ae3-bcdf11de6cc3
+  adx_webpageid: e5b5d877-fa16-8164-5477-15e8c55d492b
+- adx_name: Restrict Read on Criar Solicitação - Guariroba
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 3b0fdf4f-49e3-0fd0-cce4-eae2ed26b173
+  adx_webpageid: d26be9da-e8e7-d08d-7b2f-af2b6649002e
+- adx_name: Restrict Read on Criar Solicitação - Águas do Para
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 3b45a461-7286-9677-a8db-e24093d1946b
+  adx_webpageid: f6d6f628-59ea-07bb-6b8b-4caa0358fcc9
+- adx_name: Restrict Read on Anexos Atividades
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 4382ab0d-5ff1-6003-6c47-495b41284971
+  adx_webpageid: 21763468-856a-567c-f2da-471ee15eb075
+- adx_name: Restrict Read on Incluir Anexos
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 502c28b1-572b-58b4-9f0b-1ed6d6d8af4d
+  adx_webpageid: 584de2c3-6728-eb03-60ee-e0f98fddb219
+- adx_name: Restrict Read on Pagina Principal
+  adx_right: 2
+  adx_scope: 2
+  adx_webpageaccesscontrolrule_webrole: []
+  adx_webpageaccesscontrolruleid: 5fb0a0f2-250f-d042-463e-91b12bcfdacf
+  adx_webpageid: e6166fd6-a7ac-462d-a82d-4b8878309433
+  statecode: 1
+  statuscode: 2
+- adx_name: Restrict Read on Status Projeto
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 6227e82a-80a3-0d85-6572-6502e084d48a
+  adx_webpageid: b7ac770e-1f1e-3ca7-24f8-348d0860b5a7
+- adx_name: Restrict Read on FAQ
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 684133bb-8871-840c-2284-342b437b8a46
+  adx_webpageid: d2c3599e-a94b-e9e2-3533-dfa47de2195c
+- adx_name: Restrict Read on Editar Solicitacoes
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 69ff94c7-69b1-52eb-a4b4-360de527438a
+  adx_webpageid: 3885894d-30b5-cb34-9381-e1d6526b248e
+- adx_name: Restrict Read on Editar Solicitacoes 2
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 7931ce11-4539-c3f1-1579-56ebcc9ccfa0
+  adx_webpageid: beddea4f-1826-3f68-91d3-3adcc0f3e353
+- adx_name: Restrict Read on Criar Solicitação
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 799a9cb8-b62a-90c9-41e1-7a3461daff15
+  adx_webpageid: 97e2eb47-a0c8-477d-bf28-3fc29f43d2c3
+- adx_name: Restrict Read on test
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 7c8795f3-3e8c-42f6-7f51-8062a71bd41a
+  adx_webpageid: 37dca911-5a1a-3156-2987-5f15bb4acb57
+- adx_name: Restrict Read on Anexos
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 855b0c08-0383-b3ea-baa2-52d827a51eac
+  adx_webpageid: 8e4e8c19-e6df-5a9a-2c3c-f9d6373b1e78
+- adx_name: Conceder Alteração para Administradores
+  adx_right: 1
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 8438c7f7-45d8-4ff7-960c-437d9a6b9a10
+  adx_webpageaccesscontrolruleid: 8684afdf-d177-40ec-bc8e-6afd612570c0
+  adx_webpageid: e6166fd6-a7ac-462d-a82d-4b8878309433
+- adx_name: Restrict Read on Status Obra
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 89946fa6-649f-bfa7-dff2-4f3b9f8ec0ec
+  adx_webpageid: 239460ae-491e-29ed-76e7-3f96b2a47715
+- adx_name: Restrict Read on Anexos FSA
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: 9c6d0b08-d67a-8147-0a57-54343ddedf33
+  adx_webpageid: df671bd7-6f96-1078-0077-1df6b7a29e23
+- adx_name: Restrict Read on Criar Solicitação - Águas de Manaus
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: a14a18f6-f79f-eb40-c8bd-e6c1110723d3
+  adx_webpageid: 03192a03-3914-3a67-7e82-d906b2806c10
+- adx_name: Restrict Read on Status
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: abf577f1-f70f-d002-da91-ea715ef70628
+  adx_webpageid: bd80be4f-be0a-bff9-eb9a-3ebd01478c8e
+- adx_name: Restrict Read on Anexos Obra Final
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: aeead238-46b2-6516-ddda-c14e7440738a
+  adx_webpageid: a0cba48b-58d8-7da7-9aa9-bd10d29787bc
+- adx_name: Restrict Read on Editar Solicitacoes 3
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: afee9327-41c4-aa1b-589b-ab630fa984c0
+  adx_webpageid: b47ff46a-19d0-e7b5-4a79-2eb8adfd9870
+- adx_name: Restrict Read on Status Projeto Aegea
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: b0b37989-61a0-fe2b-624c-4b1b95ad4bb7
+  adx_webpageid: 072c3a69-ed85-4441-6371-fbb82fa1e406
+- adx_name: Conceder Alteração para Conteúdo
+  adx_right: 1
+  adx_scope: 1
+  adx_webpageaccesscontrolruleid: b3c9cb18-2c22-4f77-a398-d1c706889844
+- adx_name: Restrict Read on Anexos Análise Preliminar
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: b499715b-0f6a-c045-ecc4-1b029d3c78a9
+  adx_webpageid: 26beb82f-ce5c-4df8-cfef-4922b1deb840
+- adx_name: Restrict Read on Anexos Obra
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: bfab47bd-5af3-a427-7288-aaeefbe84354
+  adx_webpageid: a46c32dc-de78-46db-01d6-0ee5bec356b6
+- adx_name: Restrict Read on Unidade de Serviço
+  adx_right: 2
+  adx_scope: 2
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: c2ebc184-e6cd-2805-af54-d1db62924459
+  adx_webpageid: 051b980e-70f1-0597-bfa3-d0b41af4fc80
+- adx_name: Restrict Read on Editar Solicitacoes v2
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: cc112372-5f1e-aeb5-0a5c-a8422b575f89
+  adx_webpageid: 2287e864-b53c-a270-7cb7-101aacf17ec8
+- adx_name: Restrict Read on Criar Solicitação - Prolagos
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: cfe219e0-036d-29a5-cce0-2a06e59c88e5
+  adx_webpageid: d56cb57f-9a8c-7773-4ca7-fe241d3a8454
+- adx_name: Restrict Read on Anexos Diretrizes
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: d61f3221-988d-233b-905c-e6811a5759a7
+  adx_webpageid: 15fad2ad-9da9-47a5-299f-b6468b818a73
+- adx_name: Restrict Read on Criar Solicitação - Corsan
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: e6786e59-7fb6-8d3c-2909-08b6a57683dd
+  adx_webpageid: f78e649c-7d08-3178-8035-709324263636
+- adx_name: Restrict Read on Atualizar Dados da Solicitação
+  adx_right: 2
+  adx_scope: 1
+  adx_webpageaccesscontrolrule_webrole:
+  - 1e16f3b3-b319-4d15-a71e-bd149be9381d
+  adx_webpageaccesscontrolruleid: ef7ed1e0-7e75-1434-93f8-6382e2e8c15e
+  adx_webpageid: 16b3d8fb-ee16-0da7-22ed-34f5caebf100

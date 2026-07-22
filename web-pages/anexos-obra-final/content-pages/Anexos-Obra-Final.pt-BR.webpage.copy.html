@@ -1,0 +1,2185 @@
+{% assign analiseObraId = request.params["id"] | default: "" | strip %}
+
+{% assign solicitacaoId = "" %}
+{% assign idSolicitacoes = "" %}
+{% assign nomeUnidade = "" %}
+
+{% if analiseObraId != "" %}
+
+  {% fetchxml analiseAtual %}
+  <fetch top="1">
+    <entity name="cloud_analises_obra">
+
+      <attribute name="cloud_analises_obraid" />
+      <attribute name="cloud_fk_solicitacoes" />
+      <attribute name="createdon" />
+
+      <filter type="and">
+        <condition
+          attribute="cloud_analises_obraid"
+          operator="eq"
+          value="{{ analiseObraId }}"
+        />
+
+        <condition
+          attribute="createdon"
+          operator="le"
+          value='{{ "today" | date: "yyyy-MM-dd HH:mm:ss" }}'
+        />
+      </filter>
+
+      <link-entity
+        name="cloud_solicitacoes"
+        from="cloud_solicitacoesid"
+        to="cloud_fk_solicitacoes"
+        alias="sol"
+        link-type="inner">
+
+        <attribute name="cloud_solicitacoesid" />
+        <attribute name="cloud_id_solicitacoes" />
+        <attribute name="cloud_fk_municipios" />
+
+        <link-entity
+          name="cloud_municipios"
+          from="cloud_municipiosid"
+          to="cloud_fk_municipios"
+          alias="municipio"
+          link-type="outer">
+
+          <link-entity
+            name="cloud_regionais"
+            from="cloud_regionaisid"
+            to="cloud_fk_regionais"
+            alias="regional"
+            link-type="outer">
+
+            <link-entity
+              name="cloud_unidades"
+              from="cloud_unidadesid"
+              to="cloud_fk_unidades"
+              alias="unidade"
+              link-type="outer">
+
+              <attribute name="cloud_nome_unidade" />
+
+            </link-entity>
+          </link-entity>
+        </link-entity>
+      </link-entity>
+
+    </entity>
+  </fetch>
+  {% endfetchxml %}
+
+  {% assign registroAnaliseObra = analiseAtual.results.entities | first %}
+
+  {% if registroAnaliseObra %}
+
+    {% assign solicitacaoId = registroAnaliseObra["sol.cloud_solicitacoesid"] | default: "" %}
+
+    {% assign idSolicitacoes = registroAnaliseObra["sol.cloud_id_solicitacoes"] | default: "" | strip %}
+
+    {% assign nomeUnidade = registroAnaliseObra["unidade.cloud_nome_unidade"] | default: "" | strip %}
+
+  {% endif %}
+
+{% endif %}
+
+{% fetchxml anexosAnaliseObra %}
+<fetch>
+  <entity name="annotation">
+    <attribute name="annotationid" />
+    <attribute name="filename" />
+    <attribute name="mimetype" />
+    <attribute name="filesize" />
+    <attribute name="createdon" />
+
+    <filter type="and">
+      <condition
+        attribute="objectid"
+        operator="eq"
+        value="{{ analiseObraId }}"
+      />
+
+      <condition
+        attribute="isdocument"
+        operator="eq"
+        value="1"
+      />
+
+      <condition
+        attribute="createdon"
+        operator="le"
+        value='{{ "today" | date: "yyyy-MM-dd HH:mm:ss" }}'
+      />
+    </filter>
+
+    <order attribute="createdon" descending="true" />
+  </entity>
+</fetch>
+{% endfetchxml %}
+
+{% assign qtdAnexos = anexosAnaliseObra.results.entities.size | default: 0 %}
+
+{% assign vagasRestantes = 15 | minus: qtdAnexos %}
+
+{% if vagasRestantes < 0 %}
+  {% assign vagasRestantes = 0 %}
+{% endif %}
+
+<style>
+  :root {
+    --brand-color: #0027bd;
+    --brand-hover: #001e99;
+    --secondary-color: #17e3cb;
+    --text-dark: #1f2937;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --surface-soft: #f8fafc;
+    --surface-blue: #eff6ff;
+    --success-color: #16803c;
+    --success-soft: #ecfdf3;
+    --error-color: #c93a2f;
+    --error-soft: #fff1f0;
+  }
+
+  html,
+  body {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    overflow-x: hidden !important;
+    font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  header,
+  footer,
+  nav,
+  .navbar,
+  .navbar-static-top,
+  .page-header,
+  .breadcrumb,
+  .footer,
+  .site-footer,
+  .siteHeader,
+  .siteFooter,
+  #header,
+  #footer,
+  #navbar {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .pagina-anexo-obra-final {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark);
+  }
+
+  .upload-flow-card {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  }
+
+  .upload-flow-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .upload-flow-title {
+    margin: 0 0 8px;
+    color: var(--brand-color);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .upload-flow-description {
+    max-width: 780px;
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .upload-flow-description strong {
+    color: var(--brand-color);
+    font-weight: 800;
+  }
+
+  .upload-flow-count {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 7px 13px;
+    background: var(--surface-blue);
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    color: var(--brand-color);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .upload-flow-actions-top {
+    width: 100%;
+    display: flex;
+    margin: 0 0 18px 0;
+  }
+
+  .upload-flow-dropzone {
+    width: 100% !important;
+    min-height: 120px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+
+    padding: 20px !important;
+
+    border: 2px dashed #cbd5e1 !important;
+    border-radius: 14px !important;
+
+    background: #f8fafc !important;
+    color: #0027bd !important;
+
+    font-family: Inter, Arial, sans-serif !important;
+    text-align: center !important;
+
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+
+    transition:
+      background-color .22s ease,
+      border-color .22s ease,
+      transform .22s ease,
+      box-shadow .22s ease !important;
+  }
+
+  .upload-flow-dropzone:hover:not(:disabled) {
+    background: #eff6ff !important;
+    border-color: #0027bd !important;
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 24px rgba(0, 39, 189, .10) !important;
+  }
+
+  .upload-flow-dropzone:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .upload-flow-dropzone:focus-visible {
+    outline: none !important;
+    box-shadow:
+      0 0 0 4px rgba(0, 39, 189, .16) !important;
+  }
+
+  .upload-flow-dropzone:disabled {
+    opacity: .58 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .upload-flow-dropzone-icon {
+    display: block;
+    width: auto;
+    height: auto;
+    flex: 0 0 auto;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #0027bd;
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .upload-flow-dropzone-title {
+    display: block;
+    color: #0027bd;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .upload-flow-message {
+    display: none;
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .upload-flow-message.info,
+  .upload-flow-message.erro,
+  .upload-flow-message.sucesso {
+    display: block;
+  }
+
+  .upload-flow-message.info {
+    color: var(--brand-color);
+    background: var(--surface-blue);
+    border: 1px solid #bfdbfe;
+  }
+
+  .upload-flow-message.erro {
+    color: var(--error-color);
+    background: var(--error-soft);
+    border: 1px solid #fecaca;
+  }
+
+  .upload-flow-message.sucesso {
+    color: var(--success-color);
+    background: var(--success-soft);
+    border: 1px solid #bbf7d0;
+  }
+
+  .upload-flow-preview {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .upload-flow-empty {
+    width: 100%;
+    padding: 17px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 650;
+    text-align: center;
+  }
+
+  .upload-flow-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 7px 18px rgba(15, 23, 42, .05);
+    transition: border-color .2s ease, background-color .2s ease, opacity .2s ease;
+  }
+
+  .upload-flow-item.is-enviando {
+    background: var(--surface-blue);
+    border-color: #93c5fd;
+  }
+
+  .upload-flow-item.is-sucesso {
+    background: var(--success-soft);
+    border-color: #86efac;
+  }
+
+  .upload-flow-item.is-erro {
+    background: var(--error-soft);
+    border-color: #fca5a5;
+  }
+
+  .upload-flow-file-preview {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--surface-blue);
+    border: 1px solid #dbeafe;
+    border-radius: 13px;
+    color: var(--brand-color);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .02em;
+  }
+
+  .upload-flow-file-preview img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .upload-flow-file-preview.is-loading {
+    background: #ffffff;
+  }
+
+  .upload-flow-spinner {
+    width: 23px;
+    height: 23px;
+    display: inline-block;
+    border: 3px solid #dbeafe;
+    border-top-color: var(--brand-color);
+    border-radius: 50%;
+    animation: uploadFlowSpin .75s linear infinite;
+  }
+
+  @keyframes uploadFlowSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  .upload-flow-file-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .upload-flow-file-name {
+    overflow: hidden;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .upload-flow-file-meta {
+    margin-top: 3px;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .upload-flow-file-status {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .04em;
+  }
+
+  .upload-flow-file-status.enviando {
+    color: var(--brand-color);
+  }
+
+  .upload-flow-file-status.sucesso {
+    color: var(--success-color);
+  }
+
+  .upload-flow-file-status.erro {
+    color: var(--error-color);
+  }
+
+  .upload-flow-remove {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: #fef2f2;
+    border: 0;
+    border-radius: 12px;
+    color: #dc2626;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .2s ease, opacity .2s ease;
+  }
+
+  .upload-flow-remove:hover:not(:disabled) {
+    background: #fee2e2;
+    transform: scale(1.06);
+  }
+
+  .upload-flow-remove:disabled {
+    opacity: .38;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .custom-form-actions-anexos {
+    width: 100%;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .btn-cloud,
+  .cloud-btn-ok {
+    width: auto !important;
+    min-width: 180px !important;
+    min-height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 13px 28px !important;
+    background: var(--brand-color) !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #ffffff !important;
+    font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    letter-spacing: .04em !important;
+    text-decoration: none !important;
+    text-transform: uppercase !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease !important;
+  }
+
+  .btn-cloud:hover:not(:disabled),
+  .cloud-btn-ok:hover:not(:disabled) {
+    background: var(--secondary-color) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(23, 227, 203, .38) !important;
+  }
+
+  .btn-cloud:focus-visible,
+  .cloud-btn-ok:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(23, 227, 203, .35) !important;
+  }
+
+  .btn-cloud:disabled,
+  .btn-cloud-disabled,
+  .cloud-btn-ok:disabled {
+    background: #8fb3ff !important;
+    color: #ffffff !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .upload-flow-error-card,
+  .upload-flow-limit-card {
+    width: 100%;
+    padding: 18px 20px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.55;
+  }
+
+  .upload-flow-error-card {
+    color: var(--error-color);
+    background: var(--error-soft);
+    border: 1px solid #fecaca;
+  }
+
+  .upload-flow-limit-card {
+    color: #7c5b00;
+    background: #fffbea;
+    border: 1px solid #fde68a;
+  }
+
+  html.cloud-modal-aberto,
+  body.cloud-modal-aberto {
+    overflow: hidden !important;
+  }
+
+  .cloud-modal-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    min-width: 100vw !important;
+    min-height: 100vh !important;
+    display: none;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    background: rgba(0, 0, 0, .58) !important;
+    z-index: 2147483000 !important;
+  }
+
+  @supports (height: 100dvh) {
+    .cloud-modal-overlay {
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+    }
+  }
+
+  .cloud-modal {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 520px !important;
+    padding: 32px !important;
+    background: #ffffff !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .30) !important;
+    overflow: visible !important;
+    animation: cloudModalEntrada .18s ease-out;
+  }
+
+  .cloud-modal-header {
+    margin: 0 0 14px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--brand-color) !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+  }
+
+  .cloud-modal-body {
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--text-dark) !important;
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+
+  .cloud-modal-footer {
+    margin: 26px 0 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+  }
+
+  @keyframes cloudModalEntrada {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .row.sectionBlockLayout,
+  .row.sectionBlockLayout > .container,
+  .row.sectionBlockLayout .columnBlockLayout {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  @media (max-width: 720px) {
+    .upload-flow-card {
+      padding: 18px 14px;
+      border-radius: 16px;
+    }
+
+    .upload-flow-header {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .upload-flow-count {
+      align-self: flex-start;
+    }
+
+    .upload-flow-dropzone {
+      min-height: 84px;
+    }
+
+    .upload-flow-item {
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px;
+    }
+
+    .upload-flow-file-preview {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+    }
+
+    .upload-flow-file-name,
+    .upload-flow-file-meta {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .custom-form-actions-anexos {
+      justify-content: center;
+    }
+
+    .btn-cloud,
+    .cloud-btn-ok {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    .cloud-modal-overlay {
+      padding: 14px !important;
+    }
+
+    .cloud-modal {
+      padding: 26px 20px !important;
+      border-radius: 14px !important;
+    }
+  }
+</style>
+
+<div class="pagina-anexo-obra-final pagina-anexos-obra">
+
+  {% if analiseObraId == "" %}
+
+    <div class="upload-flow-error-card">
+      Não foi possível identificar o registro da análise de obra.
+    </div>
+
+  {% elsif registroAnaliseObra == nil %}
+
+    <div class="upload-flow-error-card">
+      O registro da análise de obra não foi encontrado ou não está disponível para este usuário.
+    </div>
+
+  {% elsif vagasRestantes > 0 %}
+
+    <div
+      id="uploadAnexosFlow"
+      class="upload-flow-card"
+      data-max-files="{{ vagasRestantes }}"
+      data-documento-id="{{ analiseObraId | escape }}"
+      data-solicitacao-id="{{ solicitacaoId | escape }}"
+      data-id-solicitacoes="{{ idSolicitacoes | escape }}"
+      data-nome-unidade="{{ nomeUnidade | escape }}"
+    >
+
+      <div class="upload-flow-header">
+        <div>
+          <h4 class="upload-flow-title">
+            📤 Carregar novos anexos
+          </h4>
+
+          <p class="upload-flow-description">
+            Selecione até {{ vagasRestantes }} documento(s) final(is).
+            Os arquivos serão enviados somente depois que você clicar em
+            <strong>ENVIAR ANEXOS</strong>.
+          </p>
+        </div>
+
+        <span
+          id="contadorArquivosSelecionados"
+          class="upload-flow-count">
+          0 selecionado(s)
+        </span>
+      </div>
+
+      <input
+        type="file"
+        id="inputArquivosFlow"
+        multiple
+        hidden
+      />
+
+      <div class="upload-flow-actions-top">
+        <button
+          type="button"
+          id="btnCarregarArquivosFlow"
+          class="upload-flow-dropzone"
+          aria-label="Carregar"
+        >
+          <span
+            class="upload-flow-dropzone-icon"
+            aria-hidden="true">
+            ↑
+          </span>
+
+          <span class="upload-flow-dropzone-title">
+            Carregar
+          </span>
+        </button>
+      </div>
+
+      <div
+        id="mensagemUploadFlow"
+        class="upload-flow-message">
+      </div>
+
+      <div
+        id="previewArquivosFlow"
+        class="upload-flow-preview">
+        <div class="upload-flow-empty">
+          Nenhum arquivo selecionado.
+        </div>
+      </div>
+
+      <div class="custom-form-actions-anexos">
+        <button
+          type="button"
+          id="btnEnviarArquivosFlow"
+          class="btn-cloud btn-cloud-disabled"
+          disabled
+          aria-disabled="true">
+          ENVIAR ANEXOS
+        </button>
+      </div>
+
+    </div>
+
+  {% else %}
+
+    <div class="upload-flow-limit-card">
+      <strong>Limite de documentos finais atingido.</strong><br>
+      Esta análise de obra já possui 15 arquivos anexados.
+      Exclua um arquivo na lista acima para liberar um novo envio.
+    </div>
+
+  {% endif %}
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  var ultimaAlturaEnviada = 0;
+  var timerAltura = null;
+
+  function medirAlturaConteudo() {
+    var pagina = document.querySelector(".pagina-anexo-obra-final");
+
+    if (!pagina) {
+      return 320;
+    }
+
+    var retangulo = pagina.getBoundingClientRect();
+
+    var alturaConteudo = Math.max(
+      pagina.scrollHeight || 0,
+      pagina.offsetHeight || 0,
+      Math.ceil(retangulo.height || 0)
+    );
+
+    return Math.max(280, Math.ceil(alturaConteudo + 12));
+  }
+
+  function enviarAlturaParaPaginaPai(forcar) {
+    if (!window.parent || window.parent === window) {
+      return;
+    }
+
+    window.clearTimeout(timerAltura);
+
+    timerAltura = window.setTimeout(function () {
+      window.requestAnimationFrame(function () {
+        var altura = medirAlturaConteudo();
+
+        if (!forcar && Math.abs(altura - ultimaAlturaEnviada) < 2) {
+          return;
+        }
+
+        ultimaAlturaEnviada = altura;
+
+        window.parent.postMessage(
+          {
+            type: "ANEXO_OBRA_FINAL_ALTURA",
+            tipo: "ANEXO_OBRA_FINAL_ALTURA",
+            origem: "ANEXOS_OBRA_FINAL",
+            altura: altura,
+            recordId: "{{ analiseObraId | escape }}"
+          },
+          "*"
+        );
+      });
+    }, 60);
+  }
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+      document
+        .querySelectorAll(".cloud-modal-overlay")
+        .forEach(function (modal) {
+          if (modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
+          }
+        });
+
+      var pagina = document.querySelector(".pagina-anexo-obra-final");
+
+      enviarAlturaParaPaginaPai(true);
+
+      if (pagina && window.ResizeObserver) {
+        var resizeObserver = new ResizeObserver(function () {
+          enviarAlturaParaPaginaPai();
+        });
+
+        resizeObserver.observe(pagina);
+      }
+
+      if (pagina && window.MutationObserver) {
+        var mutationObserver = new MutationObserver(function () {
+          enviarAlturaParaPaginaPai();
+        });
+
+        mutationObserver.observe(pagina, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          characterData: true
+        });
+      }
+
+      window.setTimeout(function () {
+        enviarAlturaParaPaginaPai(true);
+      }, 250);
+
+      window.setTimeout(function () {
+        enviarAlturaParaPaginaPai(true);
+      }, 800);
+    }
+  );
+
+  function abrirCloudModal(modal) {
+    if (!modal) {
+      return;
+    }
+
+    document.documentElement.classList.add(
+      "cloud-modal-aberto"
+    );
+
+    document.body.classList.add(
+      "cloud-modal-aberto"
+    );
+
+    modal.style.display = "flex";
+    modal.setAttribute(
+      "aria-hidden",
+      "false"
+    );
+
+    enviarAlturaParaPaginaPai();
+  }
+
+  function fecharCloudModal(modal) {
+    if (!modal) {
+      return;
+    }
+
+    modal.style.display = "none";
+    modal.setAttribute(
+      "aria-hidden",
+      "true"
+    );
+
+    document.documentElement.classList.remove(
+      "cloud-modal-aberto"
+    );
+
+    document.body.classList.remove(
+      "cloud-modal-aberto"
+    );
+  }
+
+  var uploadCard =
+    byId("uploadAnexosFlow");
+
+  if (!uploadCard) {
+    enviarAlturaParaPaginaPai();
+    return;
+  }
+
+  var DOCUMENTO_ID =
+    uploadCard.getAttribute(
+      "data-documento-id"
+    ) || "";
+
+  var SOLICITACAO_ID =
+    uploadCard.getAttribute(
+      "data-solicitacao-id"
+    ) || "";
+
+  var ID_SOLICITACOES =
+    uploadCard.getAttribute(
+      "data-id-solicitacoes"
+    ) || "";
+
+  var NOME_UNIDADE =
+    uploadCard.getAttribute(
+      "data-nome-unidade"
+    ) || "";
+
+  var TABELA_ORIGEM =
+    "cloud_analises_obra";
+
+  var FLOW_UPLOAD_URL =
+    "/_api/cloudflow/v1.0/trigger/39c151fb-887d-f111-ab0f-002248de86ec";
+
+  var MAX_ARQUIVOS =
+    Number(
+      uploadCard.getAttribute(
+        "data-max-files"
+      ) || "0"
+    );
+
+  var LIMITE_ARQUIVO_MB = 81;
+
+  var MAX_TAMANHO_ARQUIVO =
+    LIMITE_ARQUIVO_MB *
+    1024 *
+    1024;
+
+  var arquivosSelecionados = [];
+  var envioEmAndamento = false;
+
+  function limparSegmentoDiretorio(valor) {
+    return String(valor || "")
+      .replace(/[\\/:*?"<>|]/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function gerarTimestampUsuario() {
+    var agora = new Date();
+
+    function completarComZero(valor) {
+      return String(valor).padStart(2, "0");
+    }
+
+    return (
+      completarComZero(agora.getDate()) +
+      completarComZero(agora.getMonth() + 1) +
+      agora.getFullYear() +
+      "_" +
+      completarComZero(agora.getHours()) +
+      completarComZero(agora.getMinutes()) +
+      completarComZero(agora.getSeconds())
+    );
+  }
+
+  function gerarNomeArquivoComTimestamp(nomeOriginal) {
+    var nome = String(nomeOriginal || "arquivo").trim();
+    var ultimoPonto = nome.lastIndexOf(".");
+    var nomeSemExtensao = nome;
+    var extensao = "";
+
+    if (ultimoPonto > 0 && ultimoPonto < nome.length - 1) {
+      nomeSemExtensao = nome.substring(0, ultimoPonto);
+      extensao = nome.substring(ultimoPonto + 1);
+    }
+
+    nomeSemExtensao = nomeSemExtensao
+      .replace(/[\\/:*?"<>|#%]/g, "-")
+      .replace(/\s+/g, " ")
+      .replace(/[.\s]+$/g, "")
+      .trim();
+
+    extensao = extensao
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .trim();
+
+    if (!nomeSemExtensao) {
+      nomeSemExtensao = "arquivo";
+    }
+
+    return (
+      "ENVIO_" +
+      nomeSemExtensao +
+      "_" +
+      gerarTimestampUsuario() +
+      (extensao ? "." + extensao : "")
+    );
+  }
+
+  /*
+   * Diretório dos documentos finais da etapa de Obra:
+   * /Documentos Compartilhados/[UNIDADE]/[ID_SOLICITACOES]/OBRA/DOCUMENTOS FINAIS
+   */
+  var DIRETORIO = [
+    "",
+    "Documentos Compartilhados",
+    limparSegmentoDiretorio(
+      NOME_UNIDADE
+    ),
+    limparSegmentoDiretorio(
+      ID_SOLICITACOES
+    ),
+    "OBRA",
+    "DOCUMENTOS FINAIS",
+    "ENVIO"
+  ].join("/");
+
+  console.log(
+    "📁 Diretório dos documentos finais da Obra:",
+    {
+      nomeUnidade: NOME_UNIDADE,
+      idSolicitacoes: ID_SOLICITACOES,
+      diretorio: DIRETORIO,
+      tabelaOrigem: TABELA_ORIGEM
+    }
+  );
+
+  function criarChaveArquivo(file) {
+    return [
+      file.name,
+      file.size,
+      file.lastModified
+    ].join("|");
+  }
+
+  function formatarTamanho(bytes) {
+    if (!bytes) {
+      return "0 bytes";
+    }
+
+    var unidades = [
+      "bytes",
+      "KB",
+      "MB",
+      "GB"
+    ];
+
+    var indice = Math.floor(
+      Math.log(bytes) /
+      Math.log(1024)
+    );
+
+    indice = Math.min(
+      indice,
+      unidades.length - 1
+    );
+
+    var valor =
+      bytes /
+      Math.pow(1024, indice);
+
+    return (
+      valor.toFixed(
+        indice === 0 ? 0 : 2
+      ) +
+      " " +
+      unidades[indice]
+    );
+  }
+
+  function mostrarMensagem(
+    texto,
+    tipo
+  ) {
+    var mensagem =
+      byId("mensagemUploadFlow");
+
+    if (!mensagem) {
+      return;
+    }
+
+    mensagem.textContent =
+      texto || "";
+
+    mensagem.className =
+      "upload-flow-message";
+
+    if (texto) {
+      mensagem.classList.add(
+        tipo || "info"
+      );
+    }
+
+    enviarAlturaParaPaginaPai();
+  }
+
+  function limparMensagem() {
+    mostrarMensagem("", "");
+  }
+
+  function criarPreviewArquivo(
+    itemArquivo
+  ) {
+    var file = itemArquivo.file;
+    var preview =
+      document.createElement("div");
+
+    preview.className =
+      "upload-flow-file-preview";
+
+    if (
+      itemArquivo.status ===
+      "enviando"
+    ) {
+      preview.classList.add(
+        "is-loading"
+      );
+
+      var spinner =
+        document.createElement("span");
+
+      spinner.className =
+        "upload-flow-spinner";
+
+      preview.appendChild(spinner);
+
+      return preview;
+    }
+
+    if (
+      file.type &&
+      file.type
+        .toLowerCase()
+        .indexOf("image/") === 0
+    ) {
+      var imagem =
+        document.createElement("img");
+
+      var objectUrl =
+        URL.createObjectURL(file);
+
+      imagem.src = objectUrl;
+      imagem.alt = file.name;
+
+      imagem.onload = function () {
+        URL.revokeObjectURL(
+          objectUrl
+        );
+      };
+
+      preview.appendChild(imagem);
+
+      return preview;
+    }
+
+    var extensao = "";
+
+    if (
+      file.name.indexOf(".") > -1
+    ) {
+      extensao = file.name
+        .split(".")
+        .pop()
+        .toUpperCase();
+    }
+
+    preview.textContent =
+      extensao &&
+      extensao.length <= 5
+        ? extensao
+        : "📄";
+
+    return preview;
+  }
+
+  function atualizarBotaoEnviar() {
+    var btnEnviar =
+      byId("btnEnviarArquivosFlow");
+
+    if (!btnEnviar) {
+      return;
+    }
+
+    var possuiArquivoPendente =
+      arquivosSelecionados.some(
+        function (item) {
+          return (
+            item.status !==
+            "sucesso"
+          );
+        }
+      );
+
+    var habilitar =
+      arquivosSelecionados.length > 0 &&
+      possuiArquivoPendente &&
+      !envioEmAndamento;
+
+    btnEnviar.disabled =
+      !habilitar;
+
+    btnEnviar.setAttribute(
+      "aria-disabled",
+      habilitar
+        ? "false"
+        : "true"
+    );
+
+    if (habilitar) {
+      btnEnviar.classList.remove(
+        "btn-cloud-disabled"
+      );
+    } else {
+      btnEnviar.classList.add(
+        "btn-cloud-disabled"
+      );
+    }
+  }
+
+  function removerArquivo(chave) {
+    if (envioEmAndamento) {
+      return;
+    }
+
+    arquivosSelecionados =
+      arquivosSelecionados.filter(
+        function (item) {
+          return (
+            item.chave !== chave
+          );
+        }
+      );
+
+    renderizarPreview();
+  }
+
+  function renderizarPreview() {
+    var container =
+      byId("previewArquivosFlow");
+
+    var contador =
+      byId(
+        "contadorArquivosSelecionados"
+      );
+
+    if (!container) {
+      return;
+    }
+
+    container.innerHTML = "";
+
+    if (contador) {
+      contador.textContent =
+        arquivosSelecionados.length +
+        " selecionado(s)";
+    }
+
+    if (
+      arquivosSelecionados.length ===
+      0
+    ) {
+      var vazio =
+        document.createElement("div");
+
+      vazio.className =
+        "upload-flow-empty";
+
+      vazio.textContent =
+        "Nenhum arquivo selecionado.";
+
+      container.appendChild(vazio);
+
+      atualizarBotaoEnviar();
+      enviarAlturaParaPaginaPai();
+
+      return;
+    }
+
+    arquivosSelecionados.forEach(
+      function (itemArquivo) {
+        var file = itemArquivo.file;
+
+        var item =
+          document.createElement("div");
+
+        item.className =
+          "upload-flow-item";
+
+        if (
+          itemArquivo.status ===
+          "enviando"
+        ) {
+          item.classList.add(
+            "is-enviando"
+          );
+        }
+
+        if (
+          itemArquivo.status ===
+          "sucesso"
+        ) {
+          item.classList.add(
+            "is-sucesso"
+          );
+        }
+
+        if (
+          itemArquivo.status ===
+          "erro"
+        ) {
+          item.classList.add(
+            "is-erro"
+          );
+        }
+
+        item.setAttribute(
+          "data-file-key",
+          itemArquivo.chave
+        );
+
+        var preview =
+          criarPreviewArquivo(
+            itemArquivo
+          );
+
+        var info =
+          document.createElement("div");
+
+        info.className =
+          "upload-flow-file-info";
+
+        var nome =
+          document.createElement("div");
+
+        nome.className =
+          "upload-flow-file-name";
+
+        nome.textContent =
+          file.name;
+
+        var meta =
+          document.createElement("div");
+
+        meta.className =
+          "upload-flow-file-meta";
+
+        meta.textContent =
+          formatarTamanho(
+            file.size
+          ) +
+          " • " +
+          (
+            file.type ||
+            "application/octet-stream"
+          );
+
+        var status =
+          document.createElement("div");
+
+        status.className =
+          "upload-flow-file-status";
+
+        if (
+          itemArquivo.status ===
+          "enviando"
+        ) {
+          status.classList.add(
+            "enviando"
+          );
+
+          status.textContent =
+            "SALVANDO ANEXO...";
+        } else if (
+          itemArquivo.status ===
+          "sucesso"
+        ) {
+          status.classList.add(
+            "sucesso"
+          );
+
+          status.textContent =
+            "ENVIADO COM SUCESSO";
+        } else if (
+          itemArquivo.status ===
+          "erro"
+        ) {
+          status.classList.add(
+            "erro"
+          );
+
+          status.textContent =
+            itemArquivo.erro ||
+            "ERRO AO ENVIAR";
+        } else {
+          status.textContent =
+            "AGUARDANDO ENVIO";
+        }
+
+        info.appendChild(nome);
+        info.appendChild(meta);
+        info.appendChild(status);
+
+        var remover =
+          document.createElement(
+            "button"
+          );
+
+        remover.type = "button";
+
+        remover.className =
+          "upload-flow-remove";
+
+        remover.textContent = "🗑️";
+        remover.title =
+          "Remover arquivo";
+
+        remover.disabled =
+          envioEmAndamento ||
+          itemArquivo.status ===
+            "sucesso";
+
+        remover.addEventListener(
+          "click",
+          function () {
+            removerArquivo(
+              itemArquivo.chave
+            );
+          }
+        );
+
+        item.appendChild(preview);
+        item.appendChild(info);
+        item.appendChild(remover);
+
+        container.appendChild(item);
+      }
+    );
+
+    atualizarBotaoEnviar();
+    enviarAlturaParaPaginaPai();
+  }
+
+  function adicionarArquivos(
+    fileList
+  ) {
+    limparMensagem();
+
+    var mensagensErro = [];
+
+    Array.from(
+      fileList || []
+    ).forEach(function (file) {
+      if (
+        arquivosSelecionados.length >=
+        MAX_ARQUIVOS
+      ) {
+        mensagensErro.push(
+          "O limite de " +
+          MAX_ARQUIVOS +
+          " arquivo(s) selecionado(s) foi atingido."
+        );
+
+        return;
+      }
+
+      if (
+        file.size >
+        MAX_TAMANHO_ARQUIVO
+      ) {
+        mensagensErro.push(
+          file.name +
+          " ultrapassa o limite de " +
+          LIMITE_ARQUIVO_MB +
+          " MB por arquivo."
+        );
+
+        return;
+      }
+
+      var chave =
+        criarChaveArquivo(file);
+
+      var duplicado =
+        arquivosSelecionados.some(
+          function (item) {
+            return (
+              item.chave === chave
+            );
+          }
+        );
+
+      if (duplicado) {
+        mensagensErro.push(
+          file.name +
+          " já está na lista."
+        );
+
+        return;
+      }
+
+      arquivosSelecionados.push({
+        chave: chave,
+        file: file,
+        status: "pendente",
+        erro: "",
+        annotationId: ""
+      });
+    });
+
+    if (
+      mensagensErro.length > 0
+    ) {
+      mostrarMensagem(
+        mensagensErro.join(" "),
+        "erro"
+      );
+    }
+
+    renderizarPreview();
+  }
+
+  function arquivoParaBase64(file) {
+    return new Promise(
+      function (
+        resolve,
+        reject
+      ) {
+        var reader =
+          new FileReader();
+
+        reader.onload =
+          function () {
+            var resultado =
+              String(
+                reader.result || ""
+              );
+
+            var partes =
+              resultado.split(",");
+
+            resolve(
+              partes.length > 1
+                ? partes[1]
+                : resultado
+            );
+          };
+
+        reader.onerror =
+          function () {
+            reject(
+              new Error(
+                "Não foi possível ler o arquivo " +
+                file.name +
+                "."
+              )
+            );
+          };
+
+        reader.readAsDataURL(file);
+      }
+    );
+  }
+
+  function chamarFlowUpload(
+    payload
+  ) {
+    return new Promise(
+      function (
+        resolve,
+        reject
+      ) {
+        if (
+          !window.shell ||
+          typeof shell.ajaxSafePost !==
+            "function"
+        ) {
+          reject(
+            new Error(
+              "O contexto de segurança do portal não está disponível."
+            )
+          );
+
+          return;
+        }
+
+        var dadosParaFlow = {
+          dadosJson:
+            JSON.stringify(payload)
+        };
+
+        shell.ajaxSafePost({
+          type: "POST",
+
+          url:
+            FLOW_UPLOAD_URL,
+
+          data: {
+            eventData:
+              JSON.stringify(
+                dadosParaFlow
+              )
+          }
+        })
+        .done(function (response) {
+          var resultado = {};
+
+          if (response) {
+            if (
+              typeof response ===
+              "string"
+            ) {
+              try {
+                resultado =
+                  JSON.parse(
+                    response
+                  );
+              } catch (
+                erroJson
+              ) {
+                console.warn(
+                  "O retorno do Flow não era JSON:",
+                  response
+                );
+
+                resultado = {};
+              }
+            } else {
+              resultado =
+                response;
+            }
+          }
+
+          if (
+            String(
+              resultado.sucesso ||
+              ""
+            ).toLowerCase() ===
+            "false"
+          ) {
+            reject(
+              new Error(
+                resultado.mensagem ||
+                "O Flow informou que o arquivo não foi armazenado."
+              )
+            );
+
+            return;
+          }
+
+          resolve(resultado);
+        })
+        .fail(function (
+          xhr,
+          textStatus,
+          errorThrown
+        ) {
+          var statusHttp =
+            xhr && xhr.status
+              ? xhr.status
+              : "desconhecido";
+
+          console.error(
+            "Erro ao chamar o Flow:",
+            {
+              statusHttp:
+                statusHttp,
+
+              textStatus:
+                textStatus,
+
+              errorThrown:
+                errorThrown,
+
+              responseText:
+                xhr &&
+                xhr.responseText
+                  ? xhr.responseText
+                  : ""
+            }
+          );
+
+          var mensagem =
+            "Não foi possível acionar o fluxo de anexos.";
+
+          if (
+            statusHttp === 400
+          ) {
+            mensagem =
+              "A chamada do fluxo foi rejeitada. Verifique a entrada Texto dadosJson.";
+          } else if (
+            statusHttp === 401 ||
+            statusHttp === 403
+          ) {
+            mensagem =
+              "Você não possui permissão para executar o fluxo de anexos.";
+          } else if (
+            statusHttp === 404
+          ) {
+            mensagem =
+              "O fluxo de anexos não foi encontrado.";
+          } else if (
+            statusHttp === 413
+          ) {
+            mensagem =
+              "O conteúdo enviado ultrapassou o limite aceito pela chamada.";
+          }
+
+          reject(
+            new Error(
+              mensagem +
+              " Código HTTP: " +
+              statusHttp +
+              "."
+            )
+          );
+        });
+      }
+    );
+  }
+
+  function atualizarPaginaPai() {
+    /*
+     * Todos os arquivos já terminaram de passar pelo Flow.
+     * Não exibe modal de carregamento ou de sucesso.
+     * O sucesso final é atualizar diretamente a página pai.
+     */
+    if (
+      window.parent &&
+      window.parent !== window
+    ) {
+      try {
+        window.parent.location.reload();
+        return;
+      } catch (erroAtualizacaoPai) {
+        console.warn(
+          "Não foi possível atualizar a página pai diretamente:",
+          erroAtualizacaoPai
+        );
+      }
+    }
+
+    window.location.reload();
+  }
+
+  async function enviarArquivos() {
+    if (envioEmAndamento) {
+      return;
+    }
+
+    var arquivosPendentes =
+      arquivosSelecionados.filter(
+        function (item) {
+          return (
+            item.status !==
+            "sucesso"
+          );
+        }
+      );
+
+    if (
+      arquivosPendentes.length ===
+      0
+    ) {
+      return;
+    }
+
+    var dadosFaltando = [];
+
+    if (!DOCUMENTO_ID) {
+      dadosFaltando.push(
+        "ID da análise de obra"
+      );
+    }
+
+    if (!SOLICITACAO_ID) {
+      dadosFaltando.push(
+        "ID interno da solicitação"
+      );
+    }
+
+    if (!NOME_UNIDADE) {
+      dadosFaltando.push(
+        "nome da unidade"
+      );
+    }
+
+    if (!ID_SOLICITACOES) {
+      dadosFaltando.push(
+        "número da solicitação"
+      );
+    }
+
+    if (
+      dadosFaltando.length > 0
+    ) {
+      mostrarMensagem(
+        "Não foi possível identificar: " +
+        dadosFaltando.join(", ") +
+        ". Atualize a página e tente novamente.",
+        "erro"
+      );
+
+      return;
+    }
+
+    envioEmAndamento = true;
+    limparMensagem();
+
+    var btnEnviar =
+      byId(
+        "btnEnviarArquivosFlow"
+      );
+
+    var btnCarregar =
+      byId(
+        "btnCarregarArquivosFlow"
+      );
+
+    if (btnEnviar) {
+      btnEnviar.disabled = true;
+
+      btnEnviar.textContent =
+        "ENVIANDO ANEXOS...";
+    }
+
+    if (btnCarregar) {
+      btnCarregar.disabled =
+        true;
+    }
+
+    renderizarPreview();
+
+    var quantidadeErros = 0;
+
+    for (
+      var indice = 0;
+      indice <
+        arquivosSelecionados.length;
+      indice++
+    ) {
+      var itemArquivo =
+        arquivosSelecionados[
+          indice
+        ];
+
+      if (
+        itemArquivo.status ===
+        "sucesso"
+      ) {
+        continue;
+      }
+
+      itemArquivo.status =
+        "enviando";
+
+      itemArquivo.erro = "";
+
+      renderizarPreview();
+
+      try {
+        var base64 =
+          await arquivoParaBase64(
+            itemArquivo.file
+          );
+
+        var nomeArquivoRenomeado =
+          gerarNomeArquivoComTimestamp(
+            itemArquivo.file.name
+          );
+
+        console.log(
+          "📄 Renomeação do arquivo:",
+          {
+            nomeOriginal: itemArquivo.file.name,
+            nomeRenomeado: nomeArquivoRenomeado
+          }
+        );
+
+        var payload = {
+          documentId:
+            DOCUMENTO_ID,
+
+          cloud_solicitacoesid:
+            SOLICITACAO_ID,
+
+          DIRETORIO:
+            DIRETORIO,
+
+          tabelaOrigem:
+            TABELA_ORIGEM,
+
+          nomeArquivo:
+            nomeArquivoRenomeado,
+
+          tipoMime:
+            itemArquivo.file.type ||
+            "application/octet-stream",
+
+          conteudoBase64:
+            base64,
+
+          descricao:
+            "Documento final obrigatório da obra enviado pelo Power Pages"
+        };
+
+        var respostaFlow =
+          await chamarFlowUpload(
+            payload
+          );
+
+        itemArquivo.status =
+          "sucesso";
+
+        itemArquivo.annotationId =
+          respostaFlow.annotationId ||
+          "";
+
+      } catch (
+        erroArquivo
+      ) {
+        quantidadeErros++;
+
+        itemArquivo.status =
+          "erro";
+
+        itemArquivo.erro =
+          erroArquivo.message ||
+          "Erro ao enviar arquivo.";
+      }
+
+      renderizarPreview();
+    }
+
+    envioEmAndamento = false;
+
+    if (btnEnviar) {
+      btnEnviar.textContent =
+        quantidadeErros > 0
+          ? "REENVIAR PENDENTES"
+          : "ENVIAR ANEXOS";
+    }
+
+    if (btnCarregar) {
+      btnCarregar.disabled =
+        false;
+    }
+
+    renderizarPreview();
+
+    if (
+      quantidadeErros > 0
+    ) {
+      mostrarMensagem(
+        quantidadeErros +
+        " arquivo(s) não foram enviados. Corrija o problema e clique em REENVIAR PENDENTES.",
+        "erro"
+      );
+
+      return;
+    }
+
+    var todosConcluidos =
+      arquivosSelecionados.every(
+        function (item) {
+          return (
+            item.status ===
+            "sucesso"
+          );
+        }
+      );
+
+    if (todosConcluidos) {
+      mostrarMensagem(
+        "Todos os anexos foram enviados com sucesso. Atualizando a página...",
+        "sucesso"
+      );
+
+      window.setTimeout(
+        atualizarPaginaPai,
+        350
+      );
+    }
+  }
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+      var input =
+        byId(
+          "inputArquivosFlow"
+        );
+
+      var btnCarregar =
+        byId(
+          "btnCarregarArquivosFlow"
+        );
+
+      var btnEnviar =
+        byId(
+          "btnEnviarArquivosFlow"
+        );
+
+      if (
+        btnCarregar &&
+        input
+      ) {
+        btnCarregar.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (
+              envioEmAndamento
+            ) {
+              return;
+            }
+
+            input.click();
+          }
+        );
+      }
+
+      if (input) {
+        input.addEventListener(
+          "change",
+          function () {
+            adicionarArquivos(
+              input.files
+            );
+
+            input.value = "";
+          }
+        );
+      }
+
+      if (btnEnviar) {
+        btnEnviar.addEventListener(
+          "click",
+          function () {
+            enviarArquivos();
+          }
+        );
+      }
+
+      renderizarPreview();
+    }
+  );
+
+})();
+</script>
+ 
+<div class="row sectionBlockLayout text-start" style="display: flex; flex-wrap: wrap; min-height: auto; margin: 0px; padding: 0px; max-width: none; width: 100%;">
+  <div class="container" style="padding: 0px; display: flex; flex-wrap: wrap; margin-top: 0px; margin-right: 0px; margin-bottom: 0px; margin-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px; padding-left: 0px; max-width: none; width: 100%;"><div class="col-lg-12 columnBlockLayout" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 250px; margin: 0px; padding: 0px; max-width: none; width: 100%;"></div></div>
+</div>
