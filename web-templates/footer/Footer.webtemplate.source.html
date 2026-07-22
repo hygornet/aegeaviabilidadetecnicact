@@ -113,7 +113,7 @@
 
 
 
-{% assign url = request.url | downcase %}
+{% assign request_path = request.path | default: "/" | downcase | split: "?" | first %}
 {% assign contato_url = "https://www.aegea.com.br/contato/" %}
 {% assign mid_image = "/ae-verde.png" %}
 {% assign title = "Aegea" %}
@@ -123,7 +123,7 @@
 {% assign linkedin = "https://www.linkedin.com/company/aegeasaneamento/?viewAsMember=true" %}
 {% assign instagram = "https://www.instagram.com/aegea.saneamento/" %}
 
-{% if url contains settings["URLCorsan"] %}
+{% if request_path contains "/corsan" %}
   {% assign contato_url = "https://corsan.com.br/canais-de-relacionamento/" %}
   {% assign mid_image = "/corsan_footer.png" %}
   {% assign title = "CORSAN" %}
@@ -133,7 +133,7 @@
   {% assign linkedin = "https://www.linkedin.com/company/corsan/?viewAsMember=true" %}
   {% assign instagram = "https://www.instagram.com/corsanoficial/" %}
 
-{% elsif url contains settings["URLAguasDoPara"] %}
+{% elsif request_path contains "/aguasdopara" %}
   {% assign contato_url = "https://www.aguasdopara.com.br/contato/" %}
   {% assign mid_image = "/para_footer.png" %}
   {% assign title = "Águas do Pará" %}
@@ -143,7 +143,7 @@
   {% assign linkedin = "" %}
   {% assign instagram = "" %}
 
-{% elsif url contains settings["URLAguasDeGuariroba"] %}
+{% elsif request_path contains "/guariroba" %}
   {% assign contato_url = "https://www.aguasguariroba.com.br/contato/" %}
   {% assign mid_image = "/logo_guariroba_branco.png" %}
   {% assign title = "Águas de Guariroba" %}
@@ -153,7 +153,7 @@
   {% assign linkedin = "" %}
   {% assign instagram = "" %}
 
-{% elsif url contains settings["URLAguasDeManaus"] %}
+{% elsif request_path contains "/aguasdemanaus" %}
   {% assign contato_url = "https://www.aguasdemanaus.com.br/contato/" %}
   {% assign mid_image = "/logo_manaus_branco.png" %}
   {% assign title = "Águas de Manaus" %}
@@ -163,7 +163,7 @@
   {% assign linkedin = "" %}
   {% assign instagram = "" %}
 
-{% elsif url contains settings["URLProlagos"] %}
+{% elsif request_path contains "/prolagos" %}
   {% assign contato_url = "https://www.prolagos.com.br/contato/" %}
   {% assign mid_image = "/logo_prolagos_branco.png" %}
   {% assign title = "Prolagos" %}
@@ -273,7 +273,6 @@
   <script>
 document.addEventListener("DOMContentLoaded", function () {
   const SESSION_KEY = "aegea_unidade";
-  const LEGACY_STORAGE_KEY = "aegea_unidade_selecionada";
   const socialNames = ["facebook", "youtube", "linkedin", "instagram"];
 
   const footerMap = {
@@ -409,11 +408,6 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const unitFromSession = resolveUnit(sessionStorage.getItem(SESSION_KEY));
       if (unitFromSession) return unitFromSession;
-    } catch (e) {}
-
-    try {
-      const legacyUnit = resolveUnit(localStorage.getItem(LEGACY_STORAGE_KEY));
-      if (legacyUnit) return legacyUnit;
     } catch (e) {}
 
     return "default";

@@ -35,10 +35,14 @@
     } catch (e) {}
 
     try {
-      localStorage.setItem("aegea_unidade_selecionada", "default");
+      localStorage.removeItem("aegea_unidade_selecionada");
       localStorage.removeItem("aegea_unidade_logo");
       localStorage.removeItem("aegea_unidade_photo");
       localStorage.removeItem("aegea_unidade_footer_logo");
+    } catch (e) {}
+
+    try {
+      document.cookie = "aegea_unidade=; path=/; max-age=0; SameSite=Lax";
     } catch (e) {}
   })();
 </script>

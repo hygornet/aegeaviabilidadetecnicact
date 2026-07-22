@@ -742,24 +742,25 @@ const portalAtivo = normalizarPortal(
             console.warn(
                 "[Municípios] A variável window.PORTAL_ATIVO_SUB_PAGINA está vazia."
             );
+            $grid.find("tbody tr").hide();
             return;
         }
 
         if (quantidadeColunasPortal === 0) {
-            console.error(
-                "[Municípios] A coluna cloud_portal não está disponível na View do lookup."
+            console.warn(
+                "[Municípios] Filtro indisponível: inclua cloud_portal na View do lookup."
             );
 
-            console.table(
-                $grid.find("tbody td[data-attribute]")
-                    .map(function () {
-                        return {
-                            atributo: $(this).attr("data-attribute"),
-                            texto: ($(this).text() || "").trim()
-                        };
-                    })
-                    .get()
-            );
+            $grid.find("tbody tr").hide();
+
+            if (!$grid.prev(".municipio-portal-aviso").length) {
+                $grid.before(
+                    '<div class="alert alert-warning municipio-portal-aviso" role="alert">' +
+                    "Não foi possível carregar os municípios desta unidade. " +
+                    "Atualize a página ou contate o suporte." +
+                    "</div>"
+                );
+            }
 
             return;
         }

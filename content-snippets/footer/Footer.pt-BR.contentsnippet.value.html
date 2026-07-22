@@ -1,16 +1,16 @@
 
-{% assign url = request.url | downcase %}
+{% assign request_path = request.path | default: "/" | downcase | split: "?" | first %}
 {% assign title = "Aegea" %}
 
-{% if url contains settings["URLCorsan"] %}
+{% if request_path contains "/corsan" %}
   {% assign title = "CORSAN" %}
-{% elsif url contains settings["URLAguasDoPara"] %}
+{% elsif request_path contains "/aguasdopara" %}
   {% assign title = "Águas do Pará" %}
-{% elsif url contains settings["URLAguasDeGuariroba"] %}
+{% elsif request_path contains "/guariroba" %}
   {% assign title = "Águas de Guariroba" %}
-{% elsif url contains settings["URLAguasDeManaus"] %}
+{% elsif request_path contains "/aguasdemanaus" %}
   {% assign title = "Águas de Manaus" %}
-{% elsif url contains settings["URLProlagos"] %}
+{% elsif request_path contains "/prolagos" %}
   {% assign title = "Prolagos" %}
 {% endif %}
 
@@ -25,7 +25,6 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const SESSION_KEY = "aegea_unidade";
-  const LEGACY_STORAGE_KEY = "aegea_unidade_selecionada";
   const titleWrapper = document.getElementById("footerCopyrightText");
   const titleText = document.getElementById("footerTitleText");
 
@@ -109,11 +108,6 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const unitFromSession = resolveUnit(sessionStorage.getItem(SESSION_KEY));
       if (unitFromSession) return unitFromSession;
-    } catch (e) {}
-
-    try {
-      const legacyUnit = resolveUnit(localStorage.getItem(LEGACY_STORAGE_KEY));
-      if (legacyUnit) return legacyUnit;
     } catch (e) {}
 
     return "default";

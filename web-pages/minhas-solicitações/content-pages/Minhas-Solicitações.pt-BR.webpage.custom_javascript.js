@@ -499,18 +499,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  /*
-   * Lê todas as possibilidades.
-   * Não utiliza || porque precisamos comparar
-   * tanto a chave curta quanto o valor legado.
-   */
-  const valoresStorage = [
-    lerStorage(sessionStorage, "aegea_unidade"),
-    lerStorage(localStorage, "aegea_unidade"),
-    lerStorage(localStorage, "aegea_unidade_selecionada")
-  ]
-    .map(normalizarUnidade)
-    .filter(Boolean);
+  const unidadeAtual = normalizarUnidade(
+    window.AegeaUnitContext &&
+    typeof window.AegeaUnitContext.getCurrent === "function"
+      ? window.AegeaUnitContext.getCurrent()
+      : lerStorage(sessionStorage, "aegea_unidade")
+  );
 
   /*
    * Relaciona as chaves curtas da página principal
@@ -540,20 +534,12 @@ document.addEventListener("DOMContentLoaded", function () {
     ]
   };
 
-  const chavesBusca = [];
-
-  valoresStorage.forEach(function (valor) {
-    chavesBusca.push(valor);
-
-    const aliases = aliasesPorUnidade[valor] || [];
-
-    aliases.forEach(function (alias) {
-      chavesBusca.push(alias);
-    });
-  });
-
   const chavesBuscaUnicas = Array.from(
-    new Set(chavesBusca.filter(Boolean))
+    new Set(
+      [unidadeAtual]
+        .concat(aliasesPorUnidade[unidadeAtual] || [])
+        .filter(Boolean)
+    )
   );
 
   const unidades = Array.isArray(
@@ -570,7 +556,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const nome = normalizarUnidade(unidade.nome);
     const dominio = normalizarUnidade(unidade.dominio);
 
-    const encontradaPeloStorage = chavesBuscaUnicas.some(
+    const encontradaPeloContexto = chavesBuscaUnicas.some(
       function (chave) {
         return (
           nome === chave ||
@@ -586,7 +572,7 @@ document.addEventListener("DOMContentLoaded", function () {
       dominio !== "" &&
       caminhoAtual.includes(dominio);
 
-    return encontradaPeloStorage || encontradaPelaUrl;
+    return encontradaPeloContexto || encontradaPelaUrl;
   });
 
   document.body.classList.remove("page-gif-fundo");
@@ -611,7 +597,7 @@ document.addEventListener("DOMContentLoaded", function () {
       );
 
       console.log("Imagem de fundo aplicada:", {
-        valoresStorage: valoresStorage,
+        unidadeAtual: unidadeAtual,
         chavesBusca: chavesBuscaUnicas,
         unidade: unidadeEncontrada,
         urlImagem: urlImagem.href
@@ -635,7 +621,7 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     console.warn("Imagem de fundo da unidade não encontrada:", {
-      valoresStorage: valoresStorage,
+      unidadeAtual: unidadeAtual,
       chavesBusca: chavesBuscaUnicas,
       caminhoAtual: caminhoAtual,
       unidadesRetornadas: unidades

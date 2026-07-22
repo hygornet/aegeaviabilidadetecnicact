@@ -1,37 +1,36 @@
-{% assign url = request.url | downcase %} 
-{% assign mid_image = "/logo-aegea-personalizado.png" %} 
-{% assign url_contato = "www.aegea.com.br/contato/" %} 
-{% assign url_dominio_unidade = "" %} 
-{% if url contains settings["URLCorsan"] %} 
-{% assign mid_image = "/corsan-centralized.png" %} 
-{% assign url_dominio_unidade = settings["URLCorsan"] %} 
-{% assign url_contato = "https://corsan.com.br/canais-de-relacionamento/" %} 
-{% assign sub_dominio = "/corsan" %} 
+{% assign request_path = request.path | default: "/" | downcase | split: "?" | first %}
+{% assign mid_image = "/logo-aegea-personalizado.png" %}
+{% assign url_contato = "https://www.aegea.com.br/contato/" %}
+{% assign sub_dominio = "" %}
+{% assign unidade_chave = "" %}
 
-{% elsif url contains settings["URLAguasDoPara"] %} 
-{% assign mid_image = "/centro_para.png" %} 
-{% assign url_dominio_unidade = settings["URLAguasDoPara"] %} 
-{% assign url_contato = "https://www.aguasdopara.com.br/contato/" %}
-{% assign sub_dominio = "/aguasdopara" %} 
-
-{% elsif url contains settings["URLAguasDeGuariroba"] %} 
-{% assign mid_image = "/centro_guariroba.png" %} 
-{% assign url_dominio_unidade = settings["URLAguasDeGuariroba"] %} 
-{% assign url_contato = "https://www.aguasguariroba.com.br/contato/" %} 
-{% assign sub_dominio = "/guariroba" %} 
-
-{% elsif url contains settings["URLAguasDeManaus"] %} 
-{% assign mid_image = "/centro_manaus.png" %} 
-{% assign url_dominio_unidade = settings["URLAguasDeManaus"] %} 
-{% assign url_contato = "https://www.aguasdemanaus.com.br/contato/" %} 
-{% assign sub_dominio = "/aguasdemanaus" %} 
-
-{% elsif url contains settings["URLProlagos"] %} 
-{% assign mid_image = "/centro_prolagos.png" %} 
-{% assign url_dominio_unidade = settings["URLProlagos"] %} 
-{% assign url_contato = "https://www.prolagos.com.br/contato/" %} 
-{% assign sub_dominio = "/prolagos" %} 
-{% endif %} {% fetchxml unidade %}
+{% if request_path contains "/corsan" %}
+  {% assign mid_image = "/corsan-centralized.png" %}
+  {% assign url_contato = "https://corsan.com.br/canais-de-relacionamento/" %}
+  {% assign sub_dominio = "/corsan" %}
+  {% assign unidade_chave = "corsan" %}
+{% elsif request_path contains "/aguasdopara" %}
+  {% assign mid_image = "/centro_para.png" %}
+  {% assign url_contato = "https://www.aguasdopara.com.br/contato/" %}
+  {% assign sub_dominio = "/aguasdopara" %}
+  {% assign unidade_chave = "aguasdopara" %}
+{% elsif request_path contains "/guariroba" %}
+  {% assign mid_image = "/centro_guariroba.png" %}
+  {% assign url_contato = "https://www.aguasguariroba.com.br/contato/" %}
+  {% assign sub_dominio = "/guariroba" %}
+  {% assign unidade_chave = "guariroba" %}
+{% elsif request_path contains "/aguasdemanaus" %}
+  {% assign mid_image = "/centro_manaus.png" %}
+  {% assign url_contato = "https://www.aguasdemanaus.com.br/contato/" %}
+  {% assign sub_dominio = "/aguasdemanaus" %}
+  {% assign unidade_chave = "manaus" %}
+{% elsif request_path contains "/prolagos" %}
+  {% assign mid_image = "/centro_prolagos.png" %}
+  {% assign url_contato = "https://www.prolagos.com.br/contato/" %}
+  {% assign sub_dominio = "/prolagos" %}
+  {% assign unidade_chave = "prolagos" %}
+{% endif %}
+{% fetchxml unidade %}
 <fetch>
   <entity name="cloud_unidades">
     <attribute name="cloud_docs_obrigatorios" />
@@ -59,7 +58,8 @@
   {% assign imagemFundoTopo = imagemFundoTopo | append: '&Full=true' %}
 {% endif %}
 <script>
-  window.PORTAL_ATIVO_DOMINIO = "{{ url_dominio_unidade | escape }}";
+  window.PORTAL_ATIVO_DOMINIO = "{{ sub_dominio | escape }}";
+  window.AEGEA_PAGE_UNIT = "{{ unidade_chave | escape }}";
 </script>
 
 <div
@@ -303,4 +303,3 @@
 </a>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 </div>
-

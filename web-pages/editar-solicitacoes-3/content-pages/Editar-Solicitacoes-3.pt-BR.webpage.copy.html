@@ -1,28 +1,5 @@
-{% assign url = request.url | downcase %} 
-{% assign mid_image = "/logo-aegea-personalizado.png" %} 
-{% assign url_contato = "www.aegea.com.br/contato/" %} 
-{% assign url_dominio_unidade = "" %} 
-{% if url contains settings["URLCorsan"] %} 
-{% assign mid_image = "/corsan-centralized.png" %} 
-{% assign url_dominio_unidade = settings["URLCorsan"] %} 
-{% assign url_contato = "https://corsan.com.br/canais-de-relacionamento/" %} 
-{% elsif url contains settings["URLAguasDoPara"] %} 
-{% assign mid_image = "/centro_para.png" %} 
-{% assign url_dominio_unidade = settings["URLAguasDoPara"] %} 
-{% assign url_contato = "https://www.aguasdopara.com.br/contato/" %} 
-{% elsif url contains settings["URLAguasDeGuariroba"] %} 
-{% assign mid_image = "/centro_guariroba.png" %} 
-{% assign url_dominio_unidade = settings["URLAguasDeGuariroba"] %} 
-{% assign url_contato = "https://www.aguasguariroba.com.br/contato/" %} 
-{% elsif url contains settings["URLAguasDeManaus"] %} 
-{% assign mid_image = "/centro_manaus.png" %} 
-{% assign url_dominio_unidade = settings["URLAguasDeManaus"] %} 
-{% assign url_contato = "https://www.aguasdemanaus.com.br/contato/" %} 
-{% elsif url contains settings["URLProlagos"] %} 
-{% assign mid_image = "/centro_prolagos.png" %} 
-{% assign url_dominio_unidade = settings["URLProlagos"] %} 
-{% assign url_contato = "https://www.prolagos.com.br/contato/" %} 
-{% endif %} 
+{% assign mid_image = "/logo-aegea-personalizado.png" %}
+{% assign url_contato = "https://www.aegea.com.br/contato/" %}
 
 
 {% assign solicitacaoId = request.params["id"] | default: "" | strip %}
@@ -130,6 +107,30 @@
 {% assign docsCondicionais = registroSolicitacao["unidade.cloud_docs_condicionais"] %}
 
 {% assign subPaginaUnidade =  registroSolicitacao["unidade.cloud_sub_pagina"] | default: "" | strip %}
+
+{% assign unidade_contexto = subPaginaUnidade | downcase %}
+{% assign nome_unidade_contexto = nomeUnidade | downcase %}
+{% if unidade_contexto contains "corsan" or nome_unidade_contexto contains "corsan" %}
+  {% assign mid_image = "/corsan-centralized.png" %}
+  {% assign url_contato = "https://corsan.com.br/canais-de-relacionamento/" %}
+{% elsif unidade_contexto contains "aguasdopara" or nome_unidade_contexto contains "pará" or nome_unidade_contexto contains "para" %}
+  {% assign mid_image = "/centro_para.png" %}
+  {% assign url_contato = "https://www.aguasdopara.com.br/contato/" %}
+{% elsif unidade_contexto contains "guariroba" or nome_unidade_contexto contains "guariroba" %}
+  {% assign mid_image = "/centro_guariroba.png" %}
+  {% assign url_contato = "https://www.aguasguariroba.com.br/contato/" %}
+{% elsif unidade_contexto contains "manaus" or nome_unidade_contexto contains "manaus" %}
+  {% assign mid_image = "/centro_manaus.png" %}
+  {% assign url_contato = "https://www.aguasdemanaus.com.br/contato/" %}
+{% elsif unidade_contexto contains "prolagos" or nome_unidade_contexto contains "prolagos" %}
+  {% assign mid_image = "/centro_prolagos.png" %}
+  {% assign url_contato = "https://www.prolagos.com.br/contato/" %}
+{% endif %}
+<script>
+  window.AEGEA_PAGE_UNIT =
+    "{{ subPaginaUnidade | escape }}" || "{{ nomeUnidade | escape }}";
+  window.PORTAL_ATIVO_SUB_PAGINA = "{{ subPaginaUnidade | escape }}";
+</script>
 
 {% assign finalidade = registroSolicitacao["finalidade.cloud_nome_finalidade"] | default: "" | upcase | strip %}
 
@@ -409,53 +410,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-document.addEventListener("DOMContentLoaded", function () {
-  const STORAGE_KEY = "aegea_unidade_selecionada";
-  const midImage = document.getElementById("midImageUnidade");
-
-  if (!midImage) return;
-
-  function getSelectedUnit() {
-    try {
-      return localStorage.getItem(STORAGE_KEY) || "default";
-    } catch (e) {
-      return "default";
-    }
-  }
-
-  const unidadeSelecionada = getSelectedUnit();
-  const defaultMidImage = midImage.getAttribute("data-default-mid-image") || "";
-
-  if (!unidadeSelecionada || unidadeSelecionada.toLowerCase() === "default") {
-    midImage.src = defaultMidImage;
-    return;
-  }
-
-  const imageMap = {
-    "águas de guariroba": "/centro_guariroba.png",
-    "aguas de guariroba": "/centro_guariroba.png",
-
-    "águas de manaus": "/centro_manaus.png",
-    "aguas de manaus": "/centro_manaus.png",
-
-    "águas do pará": "/centro_para.png",
-    "aguas do para": "/centro_para.png",
-    "águas do para": "/centro_para.png",
-    "aguas do pará": "/centro_para.png",
-
-    "prolagos": "/centro_prolagos.png",
-
-    "corsan": "/corsan-centralized.png"
-  };
-
-  const key = String(unidadeSelecionada).trim().toLowerCase();
-
-  if (imageMap[key]) {
-    midImage.src = imageMap[key];
-  } else {
-    midImage.src = defaultMidImage;
-  }
-});
 
 
 

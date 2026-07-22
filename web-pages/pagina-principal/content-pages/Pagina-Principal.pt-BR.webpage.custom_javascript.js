@@ -2,28 +2,22 @@
   "use strict";
 
   var SESSION_KEY = "aegea_unidade";
-  var LEGACY_STORAGE_KEY = "aegea_unidade_selecionada";
 
   var units = {
     corsan: {
-      route: "/corsan/",
-      legacyValue: "corsan"
+      route: "/corsan/"
     },
     aguasdopara: {
-      route: "/aguasdopara/",
-      legacyValue: "aguas do para"
+      route: "/aguasdopara/"
     },
     guariroba: {
-      route: "/guariroba/",
-      legacyValue: "aguas de guariroba"
+      route: "/guariroba/"
     },
     manaus: {
-      route: "/aguasdemanaus/",
-      legacyValue: "aguas de manaus"
+      route: "/aguasdemanaus/"
     },
     prolagos: {
-      route: "/prolagos/",
-      legacyValue: "prolagos"
+      route: "/prolagos/"
     }
   };
 
@@ -67,28 +61,6 @@
     );
   } catch (e) {}
 
-  /*
-   * Compatibilidade com códigos antigos.
-   */
-  try {
-    localStorage.setItem(
-      LEGACY_STORAGE_KEY,
-      unit.legacyValue
-    );
-  } catch (e) {}
-
-  /*
-   * Disponibiliza a unidade para o Liquid
-   * na próxima página carregada.
-   */
-  try {
-    document.cookie =
-      "aegea_unidade=" +
-      encodeURIComponent(unitKey) +
-      "; path=/" +
-      "; max-age=31536000" +
-      "; SameSite=Lax";
-  } catch (e) {}
 }
 
   function hideMainPageNavigationItems() {
